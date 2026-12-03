@@ -158,6 +158,19 @@ class Command(BaseCommand):
                 )
                 continue
 
+            # Guard: "*" is overloaded. On MC05-001 it marks a genuine bottom half, but on
+            # MP01-029 it marks an alternative-ART reprint of the same card. A real alternative
+            # pair is two different cards, so a same-name partner is never a bottom half -
+            # pairing one yields a nonsense "<name>//<name>" grouping key.
+            if bottom.name == top.name:
+                self.stdout.write(
+                    self.style.ERROR(
+                        f"  ! {base_id}: partner {bottom.card_id} has the same name "
+                        f"('{top.name}'); looks like an alternative-art reprint, refusing."
+                    )
+                )
+                continue
+
             self.stdout.write(f"  - top {top.card_id} '{top.name}'  <->  bottom {bottom.card_id} '{bottom.name}'")
             to_apply.append((top, bottom))
 

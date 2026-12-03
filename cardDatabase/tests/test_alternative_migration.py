@@ -70,6 +70,45 @@ class TestMigrateAlternativeCards:
         assert back.alternative_face is None
         assert front.grouping_key == "Transform Front"
 
+    def test_refuses_same_name_alternative_art_partner(self, card_colour, card_type):
+        """A "*" suffix also marks alternative-ART reprints (MP01-029/MP01-029* in prod), which
+        share the card's name. Pairing one yields a nonsense "<name>//<name>" key, so refuse it."""
+        base = _make_card("Snow White of the Red Apple", "MP01-029", card_colour, [card_type])
+        alt_art = _make_card(
+            "Snow White of the Red Apple",
+            "MP01-029" + CONS.ALTERNATIVE_SIDE_CHARACTER,
+            card_colour,
+            [card_type],
+        )
+
+        out = StringIO()
+        call_command("migrate_alternative_cards", "--alternative-ids", "MP01-029", "--commit", stdout=out)
+
+        base.refresh_from_db()
+        alt_art.refresh_from_db()
+
+        assert base.alternative_face is None
+        assert alt_art.alternative_face is None
+        assert base.grouping_key == "Snow White of the Red Apple"
+        assert "//" not in base.grouping_key
+        assert "refusing" in out.getvalue()
+
+    def test_marks_star_suffixed_pair_with_a_different_name(self, card_colour, card_type):
+        """But "*" is a genuine bottom half when the names differ (MC05-001/MC05-001* in prod)."""
+        top = _make_card("Kiki, Selesta's Partner", "MC05-001", card_colour, [card_type])
+        bottom = _make_card(
+            "Kiki's Exploration", "MC05-001" + CONS.ALTERNATIVE_SIDE_CHARACTER, card_colour, [card_type]
+        )
+
+        call_command("migrate_alternative_cards", "--alternative-ids", "MC05-001", "--commit", stdout=StringIO())
+
+        top.refresh_from_db()
+        bottom.refresh_from_db()
+
+        assert top.alternative_face == CONS.ALTERNATIVE_FACE_TOP
+        assert bottom.alternative_partner_id == top.id
+        assert top.grouping_key == "Kiki, Selesta's Partner//Kiki's Exploration"
+
     def test_genuine_two_sided_other_sides_unchanged(self, card_colour, card_type):
         front, back = self._transform_pair(card_colour, card_type)
         # other_sides still wires them together (it never changed).

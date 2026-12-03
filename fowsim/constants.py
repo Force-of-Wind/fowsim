@@ -102,8 +102,11 @@ CARD_TYPE_VALUES = [
     "Water Magic Stone",
     "Wind Magic Stone",
     "Void Magic Stone",
+    "Paradoxical",
 ]
 CARD_SUBTYPE_VALUES = ["J", "Resonator", "Field", "Chant-Instant", "Stranger", "Shift"]
+
+CARD_TYPE_PARADOXICAL = "Paradoxical"
 
 FIRE_NAME = "Fire"
 WATER_NAME = "Water"
@@ -159,6 +162,14 @@ OTHER_SIDE_CHARACTERS = [  # Order is important for Card.other_sides
     J_SIDE_CHARACTER,
     ALTERNATIVE_SIDE_CHARACTER,
 ]
+
+# --- Paradoxical & Alternative card grouping (see implementation-plan.md) ---
+PARADOXICAL_DISPLAY_SUFFIX = " (Paradoxical)"
+# Non-printable separator (ASCII Unit Separator) so grouping_key can never collide with a real name.
+GROUPING_KEY_SEPARATOR = "\x1f"
+ALTERNATIVE_NAME_SEPARATOR = "//"
+ALTERNATIVE_FACE_TOP = "top"
+ALTERNATIVE_FACE_BOTTOM = "bottom"
 
 # No longer used, refers to the query parameter on fowtcg.com when you search by a specific set.
 # It is in sorted order from oldest to newest though, can be reused later
@@ -406,6 +417,16 @@ SET_DATA = {
                 {"code": "QSK", "name": "The Quest of the Seven Keys"},
             ],
         },
+        {
+            "name": "Island",
+            "sets": [
+                {"code": "ESD1", "name": "Island Cluster Starter Deck 1"},
+                {"code": "ISD2", "name": "Island Cluster Starter Deck 2"},
+                {"code": "NEV", "name": "Welcome to Neverland"},
+                {"code": "DMF", "name": "Dead Man's Flag"},
+                {"code": "SCR", "name": "Shadow Collector's Revenge"},
+            ],
+        },
     ]
 }
 
@@ -452,6 +473,7 @@ DATABASE_CARD_TYPE_GROUPS = [
             "Spell:Chant-Instant",
             "Spell:Chant-Standby",
             "Warden",
+            "Paradoxical",
         ],
     },
     {
@@ -854,6 +876,17 @@ SETS_IN_ORDER = [
     "CPB",
     "ABC-SD12",
     "ABC-SD13",
+    "ISD1",
+    "ISD2",
+    "NEV",
+    "NEV Buy a Box",
+    "NEV Prerelease Party",
+    "DMF",
+    "DMF Buy a Box",
+    "DMF Prerelease Party",
+    "SCR",
+    "SCR Buy a Box",
+    "SCR Prerelease Party",
 ]
 
 SEARCH_CARD_TYPES_INCLUDE = {
@@ -933,6 +966,9 @@ SEARCH_SETS_INCLUDE = {
         "MP03 Buy a Box 10",
         "AVL Buy a Box",
         "QSK Buy a Box",
+        "NEV Buy a Box",
+        "DMF Buy a Box",
+        "SCR Buy a Box",
     ],
     "Pre": [
         "L1 Prerelease Party",
@@ -973,6 +1009,9 @@ SEARCH_SETS_INCLUDE = {
         "DRC Prerelease Party",
         "AVL Prerelease Party",
         "QSK Prerelease Party",
+        "NEV Prerelease Party",
+        "DMF Prerelease Party",
+        "SCR Prerelease Party",
     ],
     "World": [
         "World2015",
@@ -1131,6 +1170,18 @@ SEARCH_SETS_INCLUDE = {
         "QSK Buy a Box",
         "QSK Prerelease Party",
         "MC12",
+    ],
+    "NEV":[
+        "NEV Buy a Box",
+        "NEV Prerelease Party",
+    ],
+    "DMF":[
+        "DMF Buy a Box",
+        "DMF Prerelease Party",
+    ],
+    "SCR":[
+        "SCR Buy a Box",
+        "SCR Prerelease Party",
     ],
 }
 

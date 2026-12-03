@@ -33,29 +33,82 @@ class Command(BaseCommand):
             help="Path to the card JSON (defaults to the importjson source).",
         )
         parser.add_argument(
+            "--paradoxical-file",
+            default=None,
+            help=(
+                "Path to a curated list of Paradoxical card ids, used instead of --json-path. "
+                "Accepts either a bare JSON list of ids or an export of the form "
+                '{\"cards\": [{\"id\": ..., \"printingIds\": [...]}]}. '
+                "Use this while the importjson source does not yet carry the Paradoxical type."
+            ),
+        )
+        parser.add_argument(
             "--commit",
             action="store_true",
             help="Actually attach the type. Without this the command is a dry-run.",
         )
+
+    @staticmethod
+    def normalise_id(card_id):
+        # importjson normalises "*" in card ids to the double-sided character.
+        return card_id.replace("*", CONS.DOUBLE_SIDED_CARD_CHARACTER)
+
+    def read_card_json_ids(self, json_path):
+        """Pull Paradoxical ids out of the importjson source (fow -> clusters -> sets -> cards)."""
+        with open(json_path, encoding="utf-8") as json_file:
+            data = json.load(json_file)
+
+        paradoxical_ids = []
+        for cluster in data["fow"]["clusters"]:
+            for fow_set in cluster["sets"]:
+                for card in fow_set["cards"]:
+                    if CONS.CARD_TYPE_PARADOXICAL in card.get("type", []):
+                        paradoxical_ids.append(self.normalise_id(card["id"]))
+        return paradoxical_ids
+
+    def read_curated_ids(self, path):
+        """Read a curated id list: either ["AVL-002", ...] or {"cards": [{"id", "printingIds"}]}."""
+        with open(path, encoding="utf-8") as json_file:
+            data = json.load(json_file)
+
+        if isinstance(data, dict):
+            entries = data.get("cards", [])
+        else:
+            entries = data
+
+        paradoxical_ids = []
+        for entry in entries:
+            if isinstance(entry, str):
+                paradoxical_ids.append(self.normalise_id(entry))
+                continue
+            # An export entry: every printing of the card carries the type.
+            for printing_id in entry.get("printingIds") or [entry["id"]]:
+                paradoxical_ids.append(self.normalise_id(printing_id))
+
+        # Preserve order but drop duplicates (printingIds often repeats the id itself).
+        return list(dict.fromkeys(paradoxical_ids))
 
     def handle(self, *args, **options):
         commit = options["commit"]
         if not commit:
             self.stdout.write(self.style.WARNING("DRY-RUN: no changes will be written (pass --commit to write).\n"))
 
-        with open(options["json_path"], encoding="utf-8") as json_file:
-            data = json.load(json_file)
+        if options["paradoxical_file"]:
+            paradoxical_ids = self.read_curated_ids(options["paradoxical_file"])
+            source = options["paradoxical_file"]
+        else:
+            paradoxical_ids = self.read_card_json_ids(options["json_path"])
+            source = options["json_path"]
 
-        # Collect every card_id flagged Paradoxical in the JSON.
-        paradoxical_ids = []
-        for cluster in data["fow"]["clusters"]:
-            for fow_set in cluster["sets"]:
-                for card in fow_set["cards"]:
-                    if CONS.CARD_TYPE_PARADOXICAL in card.get("type", []):
-                        # importjson normalises "*" in card ids to the double-sided character.
-                        paradoxical_ids.append(card["id"].replace("*", CONS.DOUBLE_SIDED_CARD_CHARACTER))
-
-        self.stdout.write(f"{len(paradoxical_ids)} card(s) flagged Paradoxical in the JSON.\n")
+        self.stdout.write(f"{len(paradoxical_ids)} card(s) flagged Paradoxical in {source}.\n")
+        if not paradoxical_ids:
+            self.stdout.write(
+                self.style.WARNING(
+                    f"{source} lists no Paradoxical cards. If that is unexpected, the source predates the "
+                    "Paradoxical type - pass a curated list with --paradoxical-file instead."
+                )
+            )
+            return
 
         to_mark = []
         skipped = []

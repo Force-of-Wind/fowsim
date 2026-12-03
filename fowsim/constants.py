@@ -417,6 +417,16 @@ SET_DATA = {
                 {"code": "QSK", "name": "The Quest of the Seven Keys"},
             ],
         },
+        {
+            "name": "Island",
+            "sets": [
+                {"code": "ESD1", "name": "Island Cluster Starter Deck 1"},
+                {"code": "ISD2", "name": "Island Cluster Starter Deck 2"},
+                {"code": "NEV", "name": "Welcome to Neverland"},
+                {"code": "DMF", "name": "Dead Man's Flag"},
+                {"code": "SCR", "name": "Shadow Collector's Revenge"},
+            ],
+        },
     ]
 }
 
@@ -866,6 +876,17 @@ SETS_IN_ORDER = [
     "CPB",
     "ABC-SD12",
     "ABC-SD13",
+    "ISD1",
+    "ISD2",
+    "NEV",
+    "NEV Buy a Box",
+    "NEV Prerelease Party",
+    "DMF",
+    "DMF Buy a Box",
+    "DMF Prerelease Party",
+    "SCR",
+    "SCR Buy a Box",
+    "SCR Prerelease Party",
 ]
 
 SEARCH_CARD_TYPES_INCLUDE = {
@@ -945,6 +966,9 @@ SEARCH_SETS_INCLUDE = {
         "MP03 Buy a Box 10",
         "AVL Buy a Box",
         "QSK Buy a Box",
+        "NEV Buy a Box",
+        "DMF Buy a Box",
+        "SCR Buy a Box",
     ],
     "Pre": [
         "L1 Prerelease Party",
@@ -985,6 +1009,9 @@ SEARCH_SETS_INCLUDE = {
         "DRC Prerelease Party",
         "AVL Prerelease Party",
         "QSK Prerelease Party",
+        "NEV Prerelease Party",
+        "DMF Prerelease Party",
+        "SCR Prerelease Party",
     ],
     "World": [
         "World2015",
@@ -1143,6 +1170,18 @@ SEARCH_SETS_INCLUDE = {
         "QSK Buy a Box",
         "QSK Prerelease Party",
         "MC12",
+    ],
+    "NEV":[
+        "NEV Buy a Box",
+        "NEV Prerelease Party",
+    ],
+    "DMF":[
+        "DMF Buy a Box",
+        "DMF Prerelease Party",
+    ],
+    "SCR":[
+        "SCR Buy a Box",
+        "SCR Prerelease Party",
     ],
 }
 

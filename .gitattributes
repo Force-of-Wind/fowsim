@@ -1,0 +1,7 @@
+# entrypoint.sh is executed by /bin/sh inside the Alpine container. On Windows
+# checkouts core.autocrlf=true would rewrite it to CRLF, and the trailing \r on the
+# shebang makes the kernel look for an interpreter named "/bin/sh\r", so the
+# container dies with "no such file or directory" on ENTRYPOINT.
+#
+# The blobs are already LF, so this only pins what lands in the working tree.
+*.sh text eol=lf

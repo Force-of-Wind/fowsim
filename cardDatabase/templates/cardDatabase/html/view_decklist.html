@@ -344,6 +344,21 @@
                             <div class="tab-pane fade" id="export-alceria" role="tabpanel"
                                  aria-labelledby="export-alceria-tab">
                                 <p class="export-hint">Paste this into Alceria's deck importer.</p>
+                                {% alceria_skipped_zones cards as skipped_zones %}
+                                {% if skipped_zones %}
+                                    {% comment %}
+                                        Alceria only knows its own sections, so a zone of the deck
+                                        owner's own making is left out of the list entirely.
+                                    {% endcomment %}
+                                    <p class="export-warning">
+                                        Alceria has no section for
+                                        {% for zone_name in skipped_zones %}
+                                            <b>{{ zone_name }}</b>{% if not forloop.last %}, {% endif %}
+                                        {% endfor %}
+                                        &ndash; {% if skipped_zones|length == 1 %}its cards are{% else %}their cards are{% endif %}
+                                        left out of this list.
+                                    </p>
+                                {% endif %}
                                 <textarea class="export-list" id="alceria-list" readonly>{% alceria_list cards %}</textarea>
                                 <button type="button" class="export-copy" data-export-list="alceria-list">Copy to clipboard</button>
                             </div>

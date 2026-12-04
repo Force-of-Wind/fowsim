@@ -151,6 +151,12 @@
     margin-bottom: 8px;
 }
 
+/* A zone the target has no section for, so its cards are missing from the list */
+.export-warning {
+    margin-bottom: 8px;
+    color: #a94442;
+}
+
 textarea.export-list {
     width: 100%;
     min-height: 260px;

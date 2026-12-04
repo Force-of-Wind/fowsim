@@ -161,6 +161,9 @@ OTHER_SIDE_CHARACTERS = [  # Order is important for Card.other_sides
 
 # --- Paradoxical & Alternative card grouping (see implementation-plan.md) ---
 PARADOXICAL_DISPLAY_SUFFIX = " (Paradoxical)"
+#  Brackets in the TCG Arena export, so the marker can't be mistaken for part of a card name:
+#  plenty of cards carry a parenthesised word of their own.
+TCGA_PARADOXICAL_SUFFIX = " [Paradoxical]"
 # Non-printable separator (ASCII Unit Separator) so grouping_key can never collide with a real name.
 GROUPING_KEY_SEPARATOR = "\x1f"
 ALTERNATIVE_NAME_SEPARATOR = "//"
@@ -172,6 +175,10 @@ ALTERNATIVE_FACE_BOTTOM = "bottom"
 CARD_TYPE_RUNE = "Rune"
 CARD_TYPE_MASTER_RUNE = "Master Rune"
 CARD_TYPE_EXTENSION_RULE = "Extension Rule"
+#  Every spelling of the chant type, old sets included
+CARD_TYPE_CHANT_NAMES = ["Chant", "Spell:Chant", "Spell:Chant-Instant", "Spell:Chant-Standby"]
+#  A chant with this race is a [Grimoire] extra deck story (CR 1132)
+CARD_RACE_STORY = "Story"
 
 # Zone names that mean "extension rule area". Alceria gives these their own section;
 # TCG Arena has no such section and keeps extension rules in the main deck.
@@ -182,6 +189,9 @@ EXTENSION_RULE_ZONE_HEADINGS = ["extension", "extension rule", "extension rules"
 ALCERIA_ZONE_RULER = "Ruler"
 ALCERIA_ZONE_EXTENSION_RULE_AREA = "Extension Rule Area"
 ALCERIA_ZONE_MAIN_DECK = "Main Deck"
+#  Only story chants may be written under this heading: Alceria reads an 'Extra Deck' section
+#  as the rune deck as soon as it holds anything else.
+ALCERIA_ZONE_EXTRA_DECK = "Extra Deck"
 ALCERIA_ZONE_RUNE_DECK = "Rune Deck"
 ALCERIA_ZONE_STRANGER_DECK = "Stranger Deck"
 ALCERIA_ZONE_ARMAMENT_EX_DECK = "Armament Ex Deck"
@@ -194,6 +204,7 @@ ALCERIA_ZONE_ORDER = [
     ALCERIA_ZONE_RULER,
     ALCERIA_ZONE_EXTENSION_RULE_AREA,
     ALCERIA_ZONE_MAIN_DECK,
+    ALCERIA_ZONE_EXTRA_DECK,
     ALCERIA_ZONE_RUNE_DECK,
     ALCERIA_ZONE_STRANGER_DECK,
     ALCERIA_ZONE_ARMAMENT_EX_DECK,
@@ -203,6 +214,40 @@ ALCERIA_ZONE_ORDER = [
     ALCERIA_ZONE_SIDE_DECK,
 ]
 
+# Matches any zone's name, so it only ever counts as a whole heading of its own
+ALCERIA_GENERIC_DECK_HEADING = "deck"
+
+# --- Deck export: TCG Arena ---
+# TCG Arena has four sections, so the zones above are mapped onto them. It has no section of
+# its own for the ruler area, the extension rule area or the magic stone deck: all three are
+# part of the main deck there.
+TCGA_SECTION_MAIN_DECK = "//maindeck"
+TCGA_SECTION_EXTRA_DECK = "//extra-deck"
+TCGA_SECTION_SIDE_DECK = "//sideboard"
+#  Where a zone of someone's own ends up. Nothing is left out of this export.
+TCGA_SECTION_OTHER = "//others"
+
+TCGA_SECTION_ORDER = [
+    TCGA_SECTION_MAIN_DECK,
+    TCGA_SECTION_EXTRA_DECK,
+    TCGA_SECTION_SIDE_DECK,
+    TCGA_SECTION_OTHER,
+]
+
+TCGA_SECTION_BY_ZONE = {
+    ALCERIA_ZONE_RULER: TCGA_SECTION_MAIN_DECK,
+    ALCERIA_ZONE_EXTENSION_RULE_AREA: TCGA_SECTION_MAIN_DECK,
+    ALCERIA_ZONE_MAIN_DECK: TCGA_SECTION_MAIN_DECK,
+    ALCERIA_ZONE_MAGIC_STONES: TCGA_SECTION_MAIN_DECK,
+    ALCERIA_ZONE_EXTRA_DECK: TCGA_SECTION_EXTRA_DECK,
+    ALCERIA_ZONE_RUNE_DECK: TCGA_SECTION_EXTRA_DECK,
+    ALCERIA_ZONE_STRANGER_DECK: TCGA_SECTION_EXTRA_DECK,
+    ALCERIA_ZONE_ARMAMENT_EX_DECK: TCGA_SECTION_EXTRA_DECK,
+    ALCERIA_ZONE_CREW_EX_DECK: TCGA_SECTION_EXTRA_DECK,
+    ALCERIA_ZONE_TREASURY_EX_DECK: TCGA_SECTION_EXTRA_DECK,
+    ALCERIA_ZONE_SIDE_DECK: TCGA_SECTION_SIDE_DECK,
+}
+
 # A deck's zone names are free text, so match them against the headings Alceria accepts.
 # Keys are lower case. A zone that matches nothing here is left out of the export.
 ALCERIA_ZONE_BY_HEADING = {
@@ -210,8 +255,16 @@ ALCERIA_ZONE_BY_HEADING = {
     for zone, headings in [
         (ALCERIA_ZONE_RULER, ["ruler", "rulers", "ruler area", "j-ruler", "jruler"]),
         (ALCERIA_ZONE_EXTENSION_RULE_AREA, EXTENSION_RULE_ZONE_HEADINGS),
-        (ALCERIA_ZONE_MAIN_DECK, ["main", "main deck", "maindeck", "deck", "resonators", "chants"]),
-        #  Alceria reads a bare 'Extra Deck' as the rune deck unless it holds only story chants
+        (
+            ALCERIA_ZONE_MAIN_DECK,
+            ["main", "main deck", "maindeck", ALCERIA_GENERIC_DECK_HEADING, "resonators", "chants"],
+        ),
+        #  The names people give a [Grimoire] ruler's extra deck. Only its story chants are
+        #  written under the heading, the rest of its cards move to the main deck.
+        (ALCERIA_ZONE_EXTRA_DECK, ["grimoire", "story", "stories", "story deck", "stories deck"]),
+        #  Alceria reads a bare 'Extra Deck' as the rune deck unless it holds only story chants,
+        #  so these zones map to the rune deck and the story chants in them are moved to
+        #  ALCERIA_ZONE_EXTRA_DECK one card at a time.
         (
             ALCERIA_ZONE_RUNE_DECK,
             [

@@ -69,8 +69,9 @@ def get(request, decklist_id, share_parameter=""):
             "card",
             "zone__zone",
         )
-        #  card__types keeps the paradoxical check in the TCG Arena export off the database
-        .prefetch_related("card__tag", "card__types")
+        #  card__types and card__races keep the export's paradoxical and story chant checks
+        #  off the database
+        .prefetch_related("card__tag", "card__types", "card__races")
         .all()
     )
     zones = (

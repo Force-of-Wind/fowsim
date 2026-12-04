@@ -498,6 +498,10 @@ body #banlists-page{
     border-color: rgba(255, 255, 255, 0.2);
 }
 
+#export-modal .export-warning {
+    color: #ff9c96;
+}
+
 textarea.export-list {
     background-color: #191d21;
     color: white;

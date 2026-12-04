@@ -2,6 +2,7 @@ import ast
 import json
 import random
 import re
+import unicodedata
 
 from django import template
 from django.utils.safestring import mark_safe
@@ -15,6 +16,8 @@ from cardDatabase.management.commands.importjson import remove_punctuation
 from cardDatabase.views.utils.search_context import searchable_set_and_name
 from fowsim import constants as CONS
 from cardDatabase.models.CardType import Card
+from cardDatabase.models.DeckList import DeckList
+from cardDatabase.models.DeckTag import DeckTag
 from cardDatabase.models.Spoilers import SpoilerSeason
 
 register = template.Library()
@@ -301,9 +304,285 @@ def colours_to_imgs(colours):
     return mark_safe(output)
 
 
+def _deck_tag_pip_style(attribute_codes):
+    """The pip of a colours tag: a disc split evenly between the attributes it stands for."""
+    colours = [f"var(--deck-tag-attr-{code})" for code in attribute_codes]
+    if len(colours) == 1:
+        return f"background: {colours[0]}"
+    if len(colours) == 2:
+        return f"background: linear-gradient(90deg, {colours[0]} 50%, {colours[1]} 50%)"
+    step = 360 / len(colours)
+    slices = [f"{colour} {round(i * step)}deg {round((i + 1) * step)}deg" for i, colour in enumerate(colours)]
+    return f"background: conic-gradient({', '.join(slices)})"
+
+
+def _deck_tag_view(tag):
+    """What the templates need of a DeckTag."""
+    is_colours = tag.group == CONS.DECK_TAG_GROUP_COLOURS
+    names = tag.attribute_names
+    return {
+        "slug": tag.slug,
+        "label": tag.name,
+        "group": tag.group,
+        "icon": tag.icon,
+        "pip_style": _deck_tag_pip_style(tag.attributes) if is_colours else "",
+        #  The colour names are lore, so the chip spells out which attributes they stand for
+        "hint": (" / ".join(names) if len(names) > 1 else "No attribute") if is_colours else "",
+        #  Which block of the picker the tag sits in: colours split by how many attributes
+        "section": f"{len(names)} attributes" if 1 < len(names) < 5 else tag.group,
+    }
+
+
+DECK_TAG_SECTIONS = [
+    (CONS.DECK_TAG_GROUP_INTENT, "Intent"),
+    (CONS.DECK_TAG_GROUP_BUILD, "Build"),
+    (CONS.DECK_TAG_GROUP_PLAYSTYLE, "Playstyle"),
+    ("2 attributes", "Two colours"),
+    ("3 attributes", "Three colours"),
+    ("4 attributes", "Four colours"),
+    (CONS.DECK_TAG_GROUP_COLOURS, "Five colours or none"),
+]
+
+
+@register.inclusion_tag("cardDatabase/html/deck_tags.html")
+def deck_tags(decklist, limit=0, username=""):
+    """
+    The deck's tags as chips. Each chip links to the decks sharing that tag: the decks of
+    `username` when one is given, every public deck otherwise. With a limit, the tags past it
+    fold into a "+n" chip. A list of decks should prefetch "tags".
+    """
+    tags = [_deck_tag_view(tag) for tag in decklist.tags.all()]
+    shown = tags[:limit] if limit else tags
+    if username:
+        filter_url = reverse("cardDatabase-view-users-decklist", kwargs={"username": username})
+    else:
+        filter_url = reverse("cardDatabase-decklist-search")
+    return {
+        "tags": shown,
+        "hidden_tags": [tag["label"] for tag in tags[len(shown) :]],
+        "filter_url": filter_url,
+    }
+
+
+@register.inclusion_tag("cardDatabase/html/deck_tag_picker.html")
+def deck_tag_picker(selected=None, max_tags=0, picker_id="", button_label="Tags", title="Deck tags"):
+    """
+    A button showing the tags picked so far, and the dialog it opens to pick them in. `selected`
+    is the slugs picked, or a deck whose tags are. With max_tags the dialog stops at that many
+    (see deck_tags.js). The checkboxes are named "tags", so inside a form they submit with it.
+    """
+    if isinstance(selected, DeckList):
+        selected = selected.tags.values_list("slug", flat=True)
+    selected = set(selected or [])
+    tags = [_deck_tag_view(tag) for tag in DeckTag.objects.all()]
+    sections = [
+        {
+            "label": label,
+            "tags": [{**tag, "selected": tag["slug"] in selected} for tag in tags if tag["section"] == key],
+        }
+        for key, label in DECK_TAG_SECTIONS
+    ]
+    return {
+        "sections": sections,
+        "max_tags": max_tags,
+        "picker_id": picker_id,
+        "button_label": button_label,
+        "title": title,
+    }
+
+
+@register.simple_tag
+def deck_tag_max():
+    return CONS.DECK_TAG_MAX
+
+
 @register.simple_tag
 def decklist_card_count(decklist):
     return decklist.cards.aggregate(Sum("quantity"))["quantity__sum"] or 0
+
+
+#  ---------------------------------------------------------------------------
+#  Deck exports
+#
+#  Every target groups the deck's zones into its own sections. Two rules are shared:
+#  a card is always exported as its front side, and runes/extension rules that people
+#  park in the ruler area are moved to the section they really belong to.
+#  ---------------------------------------------------------------------------
+
+_RULER_AREA_RUNE_TYPES = {CONS.CARD_TYPE_RUNE, CONS.CARD_TYPE_MASTER_RUNE}
+_CHANT_TYPES = set(CONS.CARD_TYPE_CHANT_NAMES)
+#  Latin letters that don't decompose into a base letter plus an accent
+_ZONE_HEADING_LIGATURES = {"æ": "ae", "œ": "oe", "ß": "ss", "ø": "o", "ð": "d", "þ": "th", "ł": "l"}
+
+
+def _normalise_zone_heading(name):
+    """Lower cased, accents folded, punctuation dropped, runs of whitespace collapsed.
+
+    The same shape as Alceria's own NormalizeName, so a zone name is read here the way its
+    importer will read it. Punctuation leaves no space behind, so 'J-Ruler' is 'jruler'.
+    """
+    folded = []
+    for character in unicodedata.normalize("NFD", name):
+        if unicodedata.category(character) == "Mn":
+            continue  # Combining accent left over from the decomposition
+        lowered = character.lower()
+        if lowered in _ZONE_HEADING_LIGATURES:
+            folded.append(_ZONE_HEADING_LIGATURES[lowered])
+        elif character.isalnum():
+            folded.append(lowered)
+        elif character.isspace():
+            folded.append(" ")
+    return re.sub(r"\s+", " ", "".join(folded)).strip()
+
+
+_ZONE_BY_NORMALISED_HEADING = {
+    _normalise_zone_heading(heading): zone for heading, zone in CONS.ALCERIA_ZONE_BY_HEADING.items()
+}
+#  Longest first, so 'magic stone deck' beats the bare 'stone' the way Alceria's importer
+#  resolves it. 'deck' is left out: nearly every zone's name ends in it, so containing it
+#  proves nothing - it would read 'Extra Deck' as the main deck.
+_ZONE_HEADING_WORDS_BY_LENGTH = sorted(
+    (
+        (heading.split(" "), zone)
+        for heading, zone in _ZONE_BY_NORMALISED_HEADING.items()
+        if heading != CONS.ALCERIA_GENERIC_DECK_HEADING
+    ),
+    key=lambda item: -len(" ".join(item[0])),
+)
+
+
+def _contains_whole_words(words, heading_words):
+    """Whether heading_words appear in words as a consecutive run of whole words."""
+    if not heading_words or len(heading_words) > len(words):
+        return False
+    for start in range(len(words) - len(heading_words) + 1):
+        if words[start : start + len(heading_words)] == heading_words:
+            return True
+    return False
+
+
+def _deck_zone_for(zone_name):
+    """The zone a deck zone's name names, or None when it names none of them.
+
+    Spelled with Alceria's headings, which it writes verbatim; the other exports map those
+    onto their own sections. The exact heading first, then the longest heading carried inside
+    it as whole words, so a decorated name like 'Rune Deck (5 cards)' or 'Extension Zone'
+    still lands where Alceria's importer would put it. No fuzzy matching: a typo is better
+    left out of the export than guessed into the wrong pile.
+    """
+    normalised = _normalise_zone_heading(zone_name)
+    if not normalised:
+        return None
+    exact = _ZONE_BY_NORMALISED_HEADING.get(normalised)
+    if exact:
+        return exact
+    words = normalised.split(" ")
+    for heading_words, zone in _ZONE_HEADING_WORDS_BY_LENGTH:
+        if _contains_whole_words(words, heading_words):
+            return zone
+    return None
+
+
+def _card_type_names(card):
+    #  The decklist view prefetches card__types, so this stays in python
+    return {card_type.name for card_type in card.types.all()}
+
+
+def _card_race_names(card):
+    #  The decklist view prefetches card__races, so this stays in python
+    return {race.name for race in card.races.all()}
+
+
+def _front_side_card_id(card):
+    """The card_id of this card's front side, or None when it already is one."""
+    set_number = card.set_number
+    if not set_number:
+        return None  # Unusual id like 'H3 Buy a Box' with no number to strip
+    #  CONS.OTHER_SIDE_CHARACTERS is ordered so 'J^' is tried before '^' and 'J'
+    for side_character in CONS.OTHER_SIDE_CHARACTERS:
+        if set_number.endswith(side_character):
+            return f"{card.set_code}-{set_number[: -len(side_character)]}"
+    return None
+
+
+def _resolve_front_sides(deck_cards):
+    """Map deck card pk -> the card to export, swapping back halves for their front side.
+
+    People routinely add the J-Ruler or warden half of a card instead of the front, which
+    every import tool then chokes on. Resolved in one query for the whole deck.
+    """
+    fronts = {}
+    wanted_ids = {}
+    for deck_card in deck_cards:
+        card = deck_card.card
+        if card.alternative_face == CONS.ALTERNATIVE_FACE_BOTTOM and card.alternative_partner:
+            fronts[deck_card.pk] = card.alternative_partner
+            continue
+        front_id = _front_side_card_id(card)
+        if front_id:
+            wanted_ids.setdefault(front_id, []).append(deck_card.pk)
+
+    if wanted_ids:
+        for front in Card.objects.filter(card_id__in=wanted_ids.keys()).prefetch_related("types", "races"):
+            for deck_card_pk in wanted_ids[front.card_id]:
+                fronts[deck_card_pk] = front
+    return fronts
+
+
+def _export_entries(deck_cards):
+    """(deck_card, card to export) for the whole deck, front sides resolved."""
+    fronts = _resolve_front_sides(deck_cards)
+    return [(deck_card, fronts.get(deck_card.pk, deck_card.card)) for deck_card in deck_cards]
+
+
+def _is_misplaced_rune(card):
+    """A rune sitting in the ruler area, which is a shortcut people take while deck building."""
+    return bool(_card_type_names(card) & _RULER_AREA_RUNE_TYPES)
+
+
+def _is_misplaced_extension_rule(card):
+    """An extension rule sitting in the ruler area, same shortcut."""
+    return CONS.CARD_TYPE_EXTENSION_RULE in _card_type_names(card)
+
+
+def _is_story_chant(card):
+    """A story chant: what a [Grimoire] ruler's extra deck holds (CR 1132).
+
+    A rune carrying the Story race is not one of them - 'The Tale of the False Goddess' is a
+    master chant-rune as well as a story, and a rune belongs to the rune deck.
+    """
+    types = _card_type_names(card)
+    if types & _RULER_AREA_RUNE_TYPES:
+        return False
+    return bool(types & _CHANT_TYPES) and CONS.CARD_RACE_STORY in _card_race_names(card)
+
+
+def _plain_card_name(card):
+    return card.name
+
+
+def _tcga_card_name(card):
+    #  A paradoxical card shares its name with the normal printing, so mark it to tell them
+    #  apart. Bracketed, not the site's parenthesised marker: a card name can carry a
+    #  parenthesised word of its own, and TCG Arena would have to read it as part of the name.
+    if CONS.CARD_TYPE_PARADOXICAL in _card_type_names(card):
+        return f"{card.name}{CONS.TCGA_PARADOXICAL_SUFFIX}"
+    return card.name
+
+
+def _alceria_card_name(card):
+    #  The printing is always spelled out, so same-named cards can never be mixed up
+    return f"{card.name} [{card.card_id}]"
+
+
+def _export_section(header, entries, name_for_card):
+    """One section of an export list, or nothing at all when it holds no cards."""
+    if not entries:
+        return ""
+    output = f"{header}\n"
+    for deck_card, card in entries:
+        output += f"{deck_card.quantity} {name_for_card(card)}\n"
+    return output + "\n"
 
 
 @register.simple_tag
@@ -314,113 +593,98 @@ def untap_list(cards):
     stone_deck = []
     face_down = []
     other = []
-    for card in cards:
-        if card.zone.zone.name == "Main Deck":
-            main.append(card)
-        elif card.zone.zone.name == "Side Deck":
-            sideboard.append(card)
-        elif card.zone.zone.name == "Magic Stone Deck":
-            stone_deck.append(card)
-        elif card.zone.zone.name == "Ruler":
-            starting_area.append(card)
-        elif (
-            "stranger" in card.zone.zone.name.lower()
-            or "rune" in card.zone.zone.name.lower()
-            or "extra" in card.zone.zone.name.lower()
-        ):
-            face_down.append(card)
+    for entry in _export_entries(cards):
+        zone_name = entry[0].zone.zone.name
+        if zone_name == "Main Deck":
+            main.append(entry)
+        elif zone_name == "Side Deck":
+            sideboard.append(entry)
+        elif zone_name == "Magic Stone Deck":
+            stone_deck.append(entry)
+        elif zone_name == "Ruler":
+            starting_area.append(entry)
+        elif "stranger" in zone_name.lower() or "rune" in zone_name.lower() or "extra" in zone_name.lower():
+            face_down.append(entry)
         else:
-            other.append(card)
+            other.append(entry)
 
-    output = ""
-    if len(main) > 0:
-        output += "//deck-1\n"
-        for card in main:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
+    return (
+        _export_section("//deck-1", main, _plain_card_name)
+        + _export_section("//play-1", starting_area, _plain_card_name)
+        + _export_section("//sideboard-1", sideboard, _plain_card_name)
+        + _export_section("//deck-2", stone_deck, _plain_card_name)
+        + _export_section("//pile-facedown", face_down, _plain_card_name)
+        + _export_section("//others", other, _plain_card_name)
+    )
 
-    if len(starting_area) > 0:
-        output += "//play-1\n"
-        for card in starting_area:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
-
-    if len(sideboard) > 0:
-        output += "//sideboard-1\n"
-        for card in sideboard:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
-
-    if len(stone_deck) > 0:
-        output += "//deck-2\n"
-        for card in stone_deck:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
-
-    if len(face_down) > 0:
-        output += "//pile-facedown\n"
-        for card in face_down:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
-
-    if len(other) > 0:
-        output += "//others\n"
-        for card in other:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
-    return output
 
 @register.simple_tag
 def tcga_list(cards):
-    main = []
-    sideboard = []
-    extra_deck = []
-    other = []
-    for card in cards:
-        if card.zone.zone.name == "Ruler":
-            main.append(card)
-        elif card.zone.zone.name == "Main Deck":
-            main.append(card)
-        elif card.zone.zone.name == "Magic Stone Deck":
-            main.append(card)
-        elif card.zone.zone.name == "Side Deck":
-            sideboard.append(card)
+    """The deck as TCG Arena's importer reads it.
 
-        elif (
-            "stranger" in card.zone.zone.name.lower()
-            or "rune" in card.zone.zone.name.lower()
-            or "extra" in card.zone.zone.name.lower()
-            or "ex" in card.zone.zone.name.lower()
-        ):
-            extra_deck.append(card)
+    The zones are resolved with _deck_zone_for and then mapped onto TCG Arena's four
+    sections, so a decorated zone name lands where it belongs instead of being matched on a
+    substring: 'Extension Zone' used to count as 'Ex' and end up in the extra deck.
+    """
+    by_section = {section: [] for section in CONS.TCGA_SECTION_ORDER}
+    for entry in _export_entries(cards):
+        deck_card, card = entry
+        zone = _deck_zone_for(deck_card.zone.zone.name)
+        if zone == CONS.ALCERIA_ZONE_RULER and (_is_misplaced_rune(card) or _is_story_chant(card)):
+            #  A rune or a story chant parked in the ruler area belongs with the extra deck
+            section = CONS.TCGA_SECTION_EXTRA_DECK
         else:
-            other.append(card)
+            #  A zone of someone's own, like 'Maybeboard', has no section here either
+            section = CONS.TCGA_SECTION_BY_ZONE.get(zone, CONS.TCGA_SECTION_OTHER)
+        by_section[section].append(entry)
 
-    output = ""
-    if len(main) > 0:
-        output += "//maindeck\n"
-        for card in main:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"    
+    #  TCG Arena is the only export that marks paradoxical cards
+    return "".join(
+        _export_section(section, by_section[section], _tcga_card_name) for section in CONS.TCGA_SECTION_ORDER
+    )
 
-    if len(extra_deck) > 0:
-        output += "//extra-deck\n"
-        for card in extra_deck:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
 
-    if len(sideboard) > 0:
-        output += "//sideboard\n"
-        for card in sideboard:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
+@register.simple_tag
+def alceria_list(cards):
+    by_zone = {zone: [] for zone in CONS.ALCERIA_ZONE_ORDER}
+    for entry in _export_entries(cards):
+        deck_card, card = entry
+        zone = _deck_zone_for(deck_card.zone.zone.name)
+        if zone is None:
+            continue  # Alceria has no section for a zone of someone's own, like 'Maybeboard'
+        if zone in (CONS.ALCERIA_ZONE_RULER, CONS.ALCERIA_ZONE_RUNE_DECK, CONS.ALCERIA_ZONE_EXTRA_DECK):
+            #  A [Grimoire] extra deck is kept in the ruler area, or in a zone someone named
+            #  'Extra Deck' or 'Grimoire', and its story chants need a section of their own:
+            #  Alceria reads an 'Extra Deck' section holding anything else as the rune deck,
+            #  which rejects them. Runes stay in the rune deck, story race or not.
+            if _is_misplaced_rune(card):
+                zone = CONS.ALCERIA_ZONE_RUNE_DECK
+            elif _is_story_chant(card):
+                zone = CONS.ALCERIA_ZONE_EXTRA_DECK
+            elif zone == CONS.ALCERIA_ZONE_RULER and _is_misplaced_extension_rule(card):
+                zone = CONS.ALCERIA_ZONE_EXTENSION_RULE_AREA
+            elif zone == CONS.ALCERIA_ZONE_EXTRA_DECK:
+                #  Not a story chant, so it would turn the section into a rune deck
+                zone = CONS.ALCERIA_ZONE_MAIN_DECK
+        by_zone[zone].append(entry)
 
-    if len(other) > 0:
-        output += "//others\n"
-        for card in other:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
-    return output
+    return "".join(_export_section(f"// {zone}", by_zone[zone], _alceria_card_name) for zone in CONS.ALCERIA_ZONE_ORDER)
+
+
+@register.simple_tag
+def alceria_skipped_zones(cards):
+    """The deck's zone names that the Alceria export leaves out, so the page can say so.
+
+    Alceria only accepts the headings in CONS.ALCERIA_ZONE_ORDER, so a zone of someone's own
+    like 'Maybeboard' has nowhere to go. Listed in the order the zones appear in the deck.
+    """
+    skipped = []
+    for deck_card in cards:
+        zone_name = deck_card.zone.zone.name.strip()
+        if _deck_zone_for(zone_name) or zone_name in skipped:
+            continue
+        skipped.append(zone_name)
+    return skipped
 
 
 @register.simple_tag

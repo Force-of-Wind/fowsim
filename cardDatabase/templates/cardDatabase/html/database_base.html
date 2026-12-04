@@ -206,6 +206,12 @@
                                 </option>
                             {% endfor %}
                         </select>
+                        <div class="match-all-option">
+                            {{ advanced_form.race_match_all }}
+                            <label class="match-all-label" for="id_race_match_all">
+                                Card must have <b>all</b> the selected races
+                            </label>
+                        </div>
                     </div>
                     <div class="fieldWrapper sets-select">
                         <select class="mdb-select md-form" multiple form="advanced-form" id="set-select" name="sets" searchable="Search here...">
@@ -268,6 +274,12 @@
                                 </optgroup>
                             {% endfor %}
                         </select>
+                        <div class="match-all-option">
+                            {{ advanced_form.card_type_match_all }}
+                            <label class="match-all-label" for="id_card_type_match_all">
+                                Card must have <b>all</b> the selected types
+                            </label>
+                        </div>
                     </div>
                     <div class="fieldWrapper keywords-select">
                         <select class="mdb-select md-form" multiple form="advanced-form" name="keywords" searchable="Search here...">

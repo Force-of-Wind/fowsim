@@ -79,6 +79,8 @@ input[type="checkbox"][name="paradoxical"],
 input[type="checkbox"][name="alternative"],
 input[type="checkbox"][name="reverse_sort"],
 input[type="checkbox"][name="colour_match"],
+input[type="checkbox"][name="race_match_all"],
+input[type="checkbox"][name="card_type_match_all"],
 input[type="checkbox"][name="colour_combination"]{
     position: static;
     opacity: 1;
@@ -196,6 +198,25 @@ input:checked + .selected-backgrounds{
 
 .solo-mode-input, .solo-mode-label{
     display: inline-block;
+}
+
+/* 'Match all' toggle under the race and card type pickers */
+.match-all-option{
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+}
+
+.match-all-option input[type="checkbox"]{
+    pointer-events: auto;
+    margin: 0 6px 0 0;
+    flex: 0 0 auto;
+}
+
+.match-all-label{
+    margin: 0;
+    cursor: pointer;
+    font-size: 14px;
 }
 
 .format-select{

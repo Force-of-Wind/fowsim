@@ -1,0 +1,216 @@
+/*
+    Deck tags: the chips on deck tiles and the deck view, and the toggles used to pick or
+    filter by them. Every chip is a solid colour with white text, so the same rules hold in
+    light and dark mode.
+*/
+.deck-tags {
+    --deck-tag-attr-R: #d8412b;
+    --deck-tag-attr-U: #2c7fd9;
+    --deck-tag-attr-G: #35a04a;
+    --deck-tag-attr-W: #e3b62f;
+    --deck-tag-attr-B: #7a4fb0;
+    --deck-tag-attr-V: #b4bab6;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.deck-tag,
+a.deck-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 1px 9px 1px 7px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    font-style: normal;
+    line-height: 1.6;
+    white-space: nowrap;
+    color: #fff;
+    background: #4a524d;
+    text-decoration: none;
+}
+
+a.deck-tag:hover,
+a.deck-tag:focus-visible {
+    color: #fff;
+    filter: brightness(1.15);
+}
+
+.deck-tag i {
+    font-size: 10px;
+}
+
+.deck-tag-intent { background: #3d55b8; }
+.deck-tag-build { background: #0f7f78; }
+.deck-tag-playstyle { background: #b3541a; }
+.deck-tag-colours { background: #4a524d; }
+.deck-tag-more { background: #7a827d; padding: 1px 7px; cursor: default; }
+
+.deck-tag-pip {
+    width: 11px;
+    height: 11px;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 70%);
+}
+
+/* Picker: a button with the picked tags beside it, and the dialog the tags are picked in */
+.deck-tag-picker-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.deck-tag-open,
+.deck-tag-dialog button {
+    padding: 4px 12px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.deck-tag-open:hover,
+.deck-tag-dialog button:hover {
+    background: rgb(128 128 128 / 20%);
+}
+
+.deck-tag-summary .deck-tag {
+    cursor: pointer;
+}
+
+.deck-tag-summary .deck-tag:hover {
+    filter: brightness(1.15);
+}
+
+.deck-tag-dialog {
+    width: min(640px, calc(100vw - 24px));
+    max-height: min(85vh, 720px);
+    padding: 0;
+    border: 1px solid #c8ccd0;
+    border-radius: 10px;
+    background: #fff;
+    color: #212529;
+    text-align: left;
+}
+
+/* Only an open dialog is laid out, or it would show while closed */
+.deck-tag-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.deck-tag-dialog::backdrop {
+    background: rgb(0 0 0 / 55%);
+}
+
+.deck-tag-dialog-header,
+.deck-tag-dialog-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 0 solid #dee2e6;
+}
+
+.deck-tag-dialog-header {
+    justify-content: space-between;
+    border-bottom-width: 1px;
+}
+
+.deck-tag-dialog-footer {
+    border-top-width: 1px;
+}
+
+.deck-tag-dialog-title {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.deck-tag-dialog-header .deck-tag-close {
+    border: 0;
+    padding: 0 8px;
+    font-size: 24px;
+    line-height: 1;
+}
+
+.deck-tag-dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px;
+    overflow-y: auto;
+}
+
+.deck-tag-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.deck-tag-group-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.75;
+}
+
+/* Bigger chips in the dialog: they are tapped, not just read */
+.deck-tag-dialog .deck-tags {
+    gap: 8px;
+}
+
+.deck-tag-dialog .deck-tag {
+    padding: 4px 12px 4px 10px;
+    font-size: 13px;
+}
+
+/* Two classes, so pages that style every label in a form as a block leave the toggles in a row */
+.deck-tag-picker .deck-tag-toggle {
+    display: inline-flex;
+    margin: 0;
+    cursor: pointer;
+}
+
+/* Out-specifies the checkbox rules of mdb and of the deck editor's settings block */
+.deck-tag-picker .deck-tag-toggle input.deck-tag-input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.deck-tag-toggle .deck-tag {
+    opacity: 0.45;
+    user-select: none;
+}
+
+.deck-tag-toggle:hover .deck-tag {
+    opacity: 0.75;
+}
+
+.deck-tag-toggle .deck-tag-input:checked + .deck-tag {
+    opacity: 1;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px #6f42c1;
+}
+
+.deck-tag-toggle .deck-tag-input:focus-visible + .deck-tag {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+.deck-tag-toggle .deck-tag-input:disabled + .deck-tag {
+    opacity: 0.2;
+    cursor: not-allowed;
+}
+
+.deck-tag-count {
+    margin-right: auto;
+    font-size: 13px;
+    opacity: 0.75;
+}

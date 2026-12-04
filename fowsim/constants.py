@@ -145,11 +145,7 @@ COLOUR_CHOICES = [
     (ATTRIBUTE_VOID_CODE, VOID_NAME),
 ]
 
-CHARACTERISTIC_CHOICES = [
-    (WILL_MOON_CODE, MOON_NAME),
-    (WILL_TIME_CODE, TIME_NAME),
-    (ATTRIBUTE_VOID_CODE, VOID_NAME)
-]
+CHARACTERISTIC_CHOICES = [(WILL_MOON_CODE, MOON_NAME), (WILL_TIME_CODE, TIME_NAME), (ATTRIBUTE_VOID_CODE, VOID_NAME)]
 
 DOUBLE_SIDED_CARD_CHARACTER = "^"
 J_SIDE_CHARACTER = "J"
@@ -165,11 +161,147 @@ OTHER_SIDE_CHARACTERS = [  # Order is important for Card.other_sides
 
 # --- Paradoxical & Alternative card grouping (see implementation-plan.md) ---
 PARADOXICAL_DISPLAY_SUFFIX = " (Paradoxical)"
+#  Brackets in the TCG Arena export, so the marker can't be mistaken for part of a card name:
+#  plenty of cards carry a parenthesised word of their own.
+TCGA_PARADOXICAL_SUFFIX = " [Paradoxical]"
 # Non-printable separator (ASCII Unit Separator) so grouping_key can never collide with a real name.
 GROUPING_KEY_SEPARATOR = "\x1f"
 ALTERNATIVE_NAME_SEPARATOR = "//"
 ALTERNATIVE_FACE_TOP = "top"
 ALTERNATIVE_FACE_BOTTOM = "bottom"
+
+# --- Deck export: Alceria ---
+# Card types the exports need to recognise by name
+CARD_TYPE_RUNE = "Rune"
+CARD_TYPE_MASTER_RUNE = "Master Rune"
+CARD_TYPE_EXTENSION_RULE = "Extension Rule"
+#  Every spelling of the chant type, old sets included
+CARD_TYPE_CHANT_NAMES = ["Chant", "Spell:Chant", "Spell:Chant-Instant", "Spell:Chant-Standby"]
+#  A chant with this race is a [Grimoire] extra deck story (CR 1132)
+CARD_RACE_STORY = "Story"
+
+# Zone names that mean "extension rule area". Alceria gives these their own section;
+# TCG Arena has no such section and keeps extension rules in the main deck.
+EXTENSION_RULE_ZONE_HEADINGS = ["extension", "extension rule", "extension rules", "extension rule area"]
+
+# The section headings we write, in the order they are written. Every one of these is in
+# Alceria's list of accepted headings.
+ALCERIA_ZONE_RULER = "Ruler"
+ALCERIA_ZONE_EXTENSION_RULE_AREA = "Extension Rule Area"
+ALCERIA_ZONE_MAIN_DECK = "Main Deck"
+#  Only story chants may be written under this heading: Alceria reads an 'Extra Deck' section
+#  as the rune deck as soon as it holds anything else.
+ALCERIA_ZONE_EXTRA_DECK = "Extra Deck"
+ALCERIA_ZONE_RUNE_DECK = "Rune Deck"
+ALCERIA_ZONE_STRANGER_DECK = "Stranger Deck"
+ALCERIA_ZONE_ARMAMENT_EX_DECK = "Armament Ex Deck"
+ALCERIA_ZONE_CREW_EX_DECK = "Crew Ex Deck"
+ALCERIA_ZONE_TREASURY_EX_DECK = "Treasury Ex Deck"
+ALCERIA_ZONE_MAGIC_STONES = "Magic Stones"
+ALCERIA_ZONE_SIDE_DECK = "Side Deck"
+
+ALCERIA_ZONE_ORDER = [
+    ALCERIA_ZONE_RULER,
+    ALCERIA_ZONE_EXTENSION_RULE_AREA,
+    ALCERIA_ZONE_MAIN_DECK,
+    ALCERIA_ZONE_EXTRA_DECK,
+    ALCERIA_ZONE_RUNE_DECK,
+    ALCERIA_ZONE_STRANGER_DECK,
+    ALCERIA_ZONE_ARMAMENT_EX_DECK,
+    ALCERIA_ZONE_CREW_EX_DECK,
+    ALCERIA_ZONE_TREASURY_EX_DECK,
+    ALCERIA_ZONE_MAGIC_STONES,
+    ALCERIA_ZONE_SIDE_DECK,
+]
+
+# Matches any zone's name, so it only ever counts as a whole heading of its own
+ALCERIA_GENERIC_DECK_HEADING = "deck"
+
+# --- Deck export: TCG Arena ---
+# TCG Arena has four sections, so the zones above are mapped onto them. It has no section of
+# its own for the ruler area, the extension rule area or the magic stone deck: all three are
+# part of the main deck there.
+TCGA_SECTION_MAIN_DECK = "//maindeck"
+TCGA_SECTION_EXTRA_DECK = "//extra-deck"
+TCGA_SECTION_SIDE_DECK = "//sideboard"
+#  Where a zone of someone's own ends up. Nothing is left out of this export.
+TCGA_SECTION_OTHER = "//others"
+
+TCGA_SECTION_ORDER = [
+    TCGA_SECTION_MAIN_DECK,
+    TCGA_SECTION_EXTRA_DECK,
+    TCGA_SECTION_SIDE_DECK,
+    TCGA_SECTION_OTHER,
+]
+
+TCGA_SECTION_BY_ZONE = {
+    ALCERIA_ZONE_RULER: TCGA_SECTION_MAIN_DECK,
+    ALCERIA_ZONE_EXTENSION_RULE_AREA: TCGA_SECTION_MAIN_DECK,
+    ALCERIA_ZONE_MAIN_DECK: TCGA_SECTION_MAIN_DECK,
+    ALCERIA_ZONE_MAGIC_STONES: TCGA_SECTION_MAIN_DECK,
+    ALCERIA_ZONE_EXTRA_DECK: TCGA_SECTION_EXTRA_DECK,
+    ALCERIA_ZONE_RUNE_DECK: TCGA_SECTION_EXTRA_DECK,
+    ALCERIA_ZONE_STRANGER_DECK: TCGA_SECTION_EXTRA_DECK,
+    ALCERIA_ZONE_ARMAMENT_EX_DECK: TCGA_SECTION_EXTRA_DECK,
+    ALCERIA_ZONE_CREW_EX_DECK: TCGA_SECTION_EXTRA_DECK,
+    ALCERIA_ZONE_TREASURY_EX_DECK: TCGA_SECTION_EXTRA_DECK,
+    ALCERIA_ZONE_SIDE_DECK: TCGA_SECTION_SIDE_DECK,
+}
+
+# A deck's zone names are free text, so match them against the headings Alceria accepts.
+# Keys are lower case. A zone that matches nothing here is left out of the export.
+ALCERIA_ZONE_BY_HEADING = {
+    heading: zone
+    for zone, headings in [
+        (ALCERIA_ZONE_RULER, ["ruler", "rulers", "ruler area", "j-ruler", "jruler"]),
+        (ALCERIA_ZONE_EXTENSION_RULE_AREA, EXTENSION_RULE_ZONE_HEADINGS),
+        (
+            ALCERIA_ZONE_MAIN_DECK,
+            ["main", "main deck", "maindeck", ALCERIA_GENERIC_DECK_HEADING, "resonators", "chants"],
+        ),
+        #  The names people give a [Grimoire] ruler's extra deck. Only its story chants are
+        #  written under the heading, the rest of its cards move to the main deck.
+        (ALCERIA_ZONE_EXTRA_DECK, ["grimoire", "story", "stories", "story deck", "stories deck"]),
+        #  Alceria reads a bare 'Extra Deck' as the rune deck unless it holds only story chants,
+        #  so these zones map to the rune deck and the story chants in them are moved to
+        #  ALCERIA_ZONE_EXTRA_DECK one card at a time.
+        (
+            ALCERIA_ZONE_RUNE_DECK,
+            [
+                "rune",
+                "runes",
+                "rune deck",
+                "rune area",
+                "master rune",
+                "master runes",
+                "extra",
+                "extra deck",
+                "extra-deck",
+            ],
+        ),
+        (ALCERIA_ZONE_STRANGER_DECK, ["stranger", "strangers", "stranger deck"]),
+        (
+            ALCERIA_ZONE_ARMAMENT_EX_DECK,
+            ["armament", "armaments", "armament ex deck", "ex deck"],
+        ),
+        (ALCERIA_ZONE_CREW_EX_DECK, ["crew", "crew ex deck"]),
+        (ALCERIA_ZONE_TREASURY_EX_DECK, ["treasury", "treasury ex deck"]),
+        (
+            ALCERIA_ZONE_MAGIC_STONES,
+            [
+                "stone",
+                "stones",
+                "magic stone",
+                "magic stones",
+                "magic stone deck",
+                "stone deck",
+                "lands",
+            ],
+        ),
+        (ALCERIA_ZONE_SIDE_DECK, ["side", "side deck", "sideboard", "side board", "sb"]),
+    ]
+    for heading in headings
+}
 
 # No longer used, refers to the query parameter on fowtcg.com when you search by a specific set.
 # It is in sorted order from oldest to newest though, can be reused later
@@ -627,6 +759,93 @@ DECKLIST_DECK_TYPE_CHOICES = [
 
 # Decklist Pagination
 DECKLIST_PAGE_SIZE = 30
+
+# Deck tags. Users pick from a fixed list; there are no user-made tags. The tags live in the
+# database (the DeckTag model) so that a name can be changed in the admin. What is below is
+# only what a new database is seeded with: changing a name here does not rename a tag that exists.
+DECK_TAG_MAX = 5
+
+DECK_TAG_GROUP_INTENT = "intent"
+DECK_TAG_GROUP_BUILD = "build"
+DECK_TAG_GROUP_PLAYSTYLE = "playstyle"
+DECK_TAG_GROUP_COLOURS = "colours"
+
+DECK_TAG_GROUP_CHOICES = [
+    (DECK_TAG_GROUP_INTENT, "Intent"),
+    (DECK_TAG_GROUP_BUILD, "Build"),
+    (DECK_TAG_GROUP_PLAYSTYLE, "Playstyle"),
+    (DECK_TAG_GROUP_COLOURS, "Colours"),
+]
+
+# (slug, name, group, Font Awesome icon)
+DECK_TAG_DEFAULTS = [
+    ("casual", "Casual", DECK_TAG_GROUP_INTENT, "mug-hot"),
+    ("competitive", "Competitive", DECK_TAG_GROUP_INTENT, "ranking-star"),
+    ("tournament", "Tournament", DECK_TAG_GROUP_INTENT, "medal"),
+    ("thematic", "Thematic", DECK_TAG_GROUP_BUILD, "masks-theater"),
+    ("experimental", "Experimental", DECK_TAG_GROUP_BUILD, "flask"),
+    ("jank", "Jank", DECK_TAG_GROUP_BUILD, "dice"),
+    ("simple", "Simple", DECK_TAG_GROUP_BUILD, "feather"),
+    ("complex", "Complex", DECK_TAG_GROUP_BUILD, "puzzle-piece"),
+    ("burn", "Burn", DECK_TAG_GROUP_PLAYSTYLE, "fire"),
+    ("beatdown", "Beatdown", DECK_TAG_GROUP_PLAYSTYLE, "hand-fist"),
+    ("control", "Control", DECK_TAG_GROUP_PLAYSTYLE, "chess-rook"),
+    ("combo", "Combo", DECK_TAG_GROUP_PLAYSTYLE, "link"),
+    ("ramp", "Ramp", DECK_TAG_GROUP_PLAYSTYLE, "arrow-trend-up"),
+    ("tokens", "Tokens", DECK_TAG_GROUP_PLAYSTYLE, "clone"),
+    ("regalia", "Regalia", DECK_TAG_GROUP_PLAYSTYLE, "gem"),
+    ("recycle", "Recycle", DECK_TAG_GROUP_PLAYSTYLE, "recycle"),
+]
+
+# (name, attribute codes): a first name for every combination of two or more attributes, in
+# light, fire, water, wind, darkness order. The slug of these tags is built from the attributes
+# ("light-fire"), never from the name, because the names are expected to change.
+# Where the first names come from:
+#   two     the first dual stones, the "Magic Stone of ..." cards of CMF-096 to CMF-100 and
+#           TAT-094 to TAT-098, without the "Magic Stone of"
+#   three   the [Force Resonance] of the High God with those three attributes (GOG, GRL, GRV).
+#           Light/water/wind has two, <Moon> and <Future>, and takes the older one. Fire/water/wind
+#           has none and takes Attoractia, a world whose cards lean that way.
+#   four    no card has four attributes, so these are worlds picked by the community
+#   five    Prismatic, the rules term for five attributes (QSK-086)
+#   none    Kernlos, the keyword of the cards without an attribute
+_W, _R, _U, _G, _B = (
+    ATTRIBUTE_LIGHT_CODE,
+    ATTRIBUTE_FIRE_CODE,
+    ATTRIBUTE_WATER_CODE,
+    ATTRIBUTE_WIND_CODE,
+    ATTRIBUTE_DARKNESS_CODE,
+)
+
+DECK_TAG_COLOUR_DEFAULTS = [
+    ("Heat Ray", _W + _R),
+    ("Light Vapors", _W + _U),
+    ("Gusting Skies", _W + _G),
+    ("Heaven's Rift", _W + _B),
+    ("Hearth's Core", _R + _U),
+    ("Blasting Waves", _R + _G),
+    ("Scorched Bales", _R + _B),
+    ("Deep Wood", _U + _G),
+    ("Dark Depth", _U + _B),
+    ("Black Silence", _G + _B),
+    ("Flame", _W + _R + _U),
+    ("Nature", _W + _R + _G),
+    ("Chaos", _W + _R + _B),
+    ("Moon", _W + _U + _G),
+    ("Genesis", _W + _U + _B),
+    ("Faith", _W + _G + _B),
+    ("Attoractia", _R + _U + _G),
+    ("Satan", _R + _U + _B),
+    ("Death", _R + _G + _B),
+    ("Trickery", _U + _G + _B),
+    ("Solaris", _W + _R + _U + _G),
+    ("R'lyeh", _W + _R + _U + _B),
+    ("Yggdrasil", _W + _R + _G + _B),
+    ("Aeterna", _W + _U + _G + _B),
+    ("Protopaterpolis", _R + _U + _G + _B),
+    ("Prismatic", _W + _R + _U + _G + _B),
+    ("Kernlos", ATTRIBUTE_VOID_CODE),
+]
 
 SETS_IN_ORDER = [
     "PR",  # Promos
@@ -1161,25 +1380,25 @@ SEARCH_SETS_INCLUDE = {
         "MP03 Buy a Box 09",
         "MP03 Buy a Box 10",
     ],
-    "AVL": [        
+    "AVL": [
         "AVL Buy a Box",
         "AVL Prerelease Party",
         "MC11",
     ],
-    "QSK": [        
+    "QSK": [
         "QSK Buy a Box",
         "QSK Prerelease Party",
         "MC12",
     ],
-    "NEV":[
+    "NEV": [
         "NEV Buy a Box",
         "NEV Prerelease Party",
     ],
-    "DMF":[
+    "DMF": [
         "DMF Buy a Box",
         "DMF Prerelease Party",
     ],
-    "SCR":[
+    "SCR": [
         "SCR Buy a Box",
         "SCR Prerelease Party",
     ],

@@ -173,6 +173,10 @@ CARD_TYPE_RUNE = "Rune"
 CARD_TYPE_MASTER_RUNE = "Master Rune"
 CARD_TYPE_EXTENSION_RULE = "Extension Rule"
 
+# Zone names that mean "extension rule area". Alceria gives these their own section;
+# TCG Arena has no such section and keeps extension rules in the main deck.
+EXTENSION_RULE_ZONE_HEADINGS = ["extension", "extension rule", "extension rules", "extension rule area"]
+
 # The section headings we write, in the order they are written. Every one of these is in
 # Alceria's list of accepted headings.
 ALCERIA_ZONE_RULER = "Ruler"
@@ -205,10 +209,7 @@ ALCERIA_ZONE_BY_HEADING = {
     heading: zone
     for zone, headings in [
         (ALCERIA_ZONE_RULER, ["ruler", "rulers", "ruler area", "j-ruler", "jruler"]),
-        (
-            ALCERIA_ZONE_EXTENSION_RULE_AREA,
-            ["extension", "extension rule", "extension rules", "extension rule area"],
-        ),
+        (ALCERIA_ZONE_EXTENSION_RULE_AREA, EXTENSION_RULE_ZONE_HEADINGS),
         (ALCERIA_ZONE_MAIN_DECK, ["main", "main deck", "maindeck", "deck", "resonators", "chants"]),
         #  Alceria reads a bare 'Extra Deck' as the rune deck unless it holds only story chants
         (

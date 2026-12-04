@@ -16,9 +16,11 @@
 {% endblock %}
 
 {% block js %}
-    {# base.html loads jquery itself, so jquery-ui has to come after block.super or the
-       second jquery replaces the one the plugins attached themselves to.
-       Same ordering as tournament_admin.html, which also uses jquery-ui sortable. #}
+    {% comment %}
+        base.html loads jquery itself, so jquery-ui has to come after block.super or the
+        second jquery replaces the one the plugins attached themselves to.
+        Same ordering as tournament_admin.html, which also uses jquery-ui sortable.
+    {% endcomment %}
     {{ block.super }}
     <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.js"></script>
     <script src="//cdn.jsdelivr.net/npm/alertifyjs@1.13.1/build/alertify.min.js"></script>

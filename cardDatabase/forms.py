@@ -94,11 +94,15 @@ class AdvancedSearchForm(forms.Form):
         label="Color combinations:", choices=CONS.DATABASE_COLOUR_COMBINATION_CHOICES, required=False
     )
     race = forms.MultipleChoiceField(label="Race(s):", choices=get_races(), required=False)
+    #  Off by default, which keeps the long standing 'match any of them' behaviour
+    race_match_all = forms.BooleanField(label="Match all races:", required=False)
     sets = forms.MultipleChoiceField(label="Set(s):", choices=CONS.SET_CHOICES, required=False)
     cost = forms.MultipleChoiceField(label="Total Cost(s):", choices=CONS.TOTAL_COST_CHOICES, required=False)
     card_type = forms.MultipleChoiceField(
         label="Card Type(s):", choices=CONS.DATABASE_CARD_TYPE_CHOICES, required=False
     )
+    #  Off by default, which keeps the long standing 'match any of them' behaviour
+    card_type_match_all = forms.BooleanField(label="Match all card types:", required=False)
     rarity = forms.MultipleChoiceField(label="Rarity:", choices=CONS.RARITY_CHOICE_VALUES, required=False)
     divinity = forms.MultipleChoiceField(label="Divinity:", choices=CONS.DIVINITY_CHOICES, required=False)
     atk_value = forms.IntegerField(

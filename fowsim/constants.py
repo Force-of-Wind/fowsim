@@ -145,11 +145,7 @@ COLOUR_CHOICES = [
     (ATTRIBUTE_VOID_CODE, VOID_NAME),
 ]
 
-CHARACTERISTIC_CHOICES = [
-    (WILL_MOON_CODE, MOON_NAME),
-    (WILL_TIME_CODE, TIME_NAME),
-    (ATTRIBUTE_VOID_CODE, VOID_NAME)
-]
+CHARACTERISTIC_CHOICES = [(WILL_MOON_CODE, MOON_NAME), (WILL_TIME_CODE, TIME_NAME), (ATTRIBUTE_VOID_CODE, VOID_NAME)]
 
 DOUBLE_SIDED_CARD_CHARACTER = "^"
 J_SIDE_CHARACTER = "J"
@@ -170,6 +166,88 @@ GROUPING_KEY_SEPARATOR = "\x1f"
 ALTERNATIVE_NAME_SEPARATOR = "//"
 ALTERNATIVE_FACE_TOP = "top"
 ALTERNATIVE_FACE_BOTTOM = "bottom"
+
+# --- Deck export: Alceria ---
+# Card types the exports need to recognise by name
+CARD_TYPE_RUNE = "Rune"
+CARD_TYPE_MASTER_RUNE = "Master Rune"
+CARD_TYPE_EXTENSION_RULE = "Extension Rule"
+
+# The section headings we write, in the order they are written. Every one of these is in
+# Alceria's list of accepted headings.
+ALCERIA_ZONE_RULER = "Ruler"
+ALCERIA_ZONE_EXTENSION_RULE_AREA = "Extension Rule Area"
+ALCERIA_ZONE_MAIN_DECK = "Main Deck"
+ALCERIA_ZONE_RUNE_DECK = "Rune Deck"
+ALCERIA_ZONE_STRANGER_DECK = "Stranger Deck"
+ALCERIA_ZONE_ARMAMENT_EX_DECK = "Armament Ex Deck"
+ALCERIA_ZONE_CREW_EX_DECK = "Crew Ex Deck"
+ALCERIA_ZONE_TREASURY_EX_DECK = "Treasury Ex Deck"
+ALCERIA_ZONE_MAGIC_STONES = "Magic Stones"
+ALCERIA_ZONE_SIDE_DECK = "Side Deck"
+
+ALCERIA_ZONE_ORDER = [
+    ALCERIA_ZONE_RULER,
+    ALCERIA_ZONE_EXTENSION_RULE_AREA,
+    ALCERIA_ZONE_MAIN_DECK,
+    ALCERIA_ZONE_RUNE_DECK,
+    ALCERIA_ZONE_STRANGER_DECK,
+    ALCERIA_ZONE_ARMAMENT_EX_DECK,
+    ALCERIA_ZONE_CREW_EX_DECK,
+    ALCERIA_ZONE_TREASURY_EX_DECK,
+    ALCERIA_ZONE_MAGIC_STONES,
+    ALCERIA_ZONE_SIDE_DECK,
+]
+
+# A deck's zone names are free text, so match them against the headings Alceria accepts.
+# Keys are lower case. A zone that matches nothing here is left out of the export.
+ALCERIA_ZONE_BY_HEADING = {
+    heading: zone
+    for zone, headings in [
+        (ALCERIA_ZONE_RULER, ["ruler", "rulers", "ruler area", "j-ruler", "jruler"]),
+        (
+            ALCERIA_ZONE_EXTENSION_RULE_AREA,
+            ["extension", "extension rule", "extension rules", "extension rule area"],
+        ),
+        (ALCERIA_ZONE_MAIN_DECK, ["main", "main deck", "maindeck", "deck", "resonators", "chants"]),
+        #  Alceria reads a bare 'Extra Deck' as the rune deck unless it holds only story chants
+        (
+            ALCERIA_ZONE_RUNE_DECK,
+            [
+                "rune",
+                "runes",
+                "rune deck",
+                "rune area",
+                "master rune",
+                "master runes",
+                "extra",
+                "extra deck",
+                "extra-deck",
+            ],
+        ),
+        (ALCERIA_ZONE_STRANGER_DECK, ["stranger", "strangers", "stranger deck"]),
+        (
+            ALCERIA_ZONE_ARMAMENT_EX_DECK,
+            ["armament", "armaments", "armament ex deck", "ex deck"],
+        ),
+        (ALCERIA_ZONE_CREW_EX_DECK, ["crew", "crew ex deck"]),
+        (ALCERIA_ZONE_TREASURY_EX_DECK, ["treasury", "treasury ex deck"]),
+        (
+            ALCERIA_ZONE_MAGIC_STONES,
+            [
+                "stone",
+                "stones",
+                "magic stone",
+                "magic stones",
+                "magic stone deck",
+                "stone deck",
+                "lands",
+            ],
+        ),
+        (ALCERIA_ZONE_SIDE_DECK, ["side", "side deck", "sideboard", "side board", "sb"]),
+    ]
+    for heading in headings
+}
 
 # No longer used, refers to the query parameter on fowtcg.com when you search by a specific set.
 # It is in sorted order from oldest to newest though, can be reused later
@@ -1161,25 +1239,25 @@ SEARCH_SETS_INCLUDE = {
         "MP03 Buy a Box 09",
         "MP03 Buy a Box 10",
     ],
-    "AVL": [        
+    "AVL": [
         "AVL Buy a Box",
         "AVL Prerelease Party",
         "MC11",
     ],
-    "QSK": [        
+    "QSK": [
         "QSK Buy a Box",
         "QSK Prerelease Party",
         "MC12",
     ],
-    "NEV":[
+    "NEV": [
         "NEV Buy a Box",
         "NEV Prerelease Party",
     ],
-    "DMF":[
+    "DMF": [
         "DMF Buy a Box",
         "DMF Prerelease Party",
     ],
-    "SCR":[
+    "SCR": [
         "SCR Buy a Box",
         "SCR Prerelease Party",
     ],

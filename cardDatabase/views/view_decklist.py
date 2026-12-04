@@ -66,8 +66,12 @@ def get(request, decklist_id, share_parameter=""):
 
     cards = list(
         decklist.cards.select_related(
-            "card", "zone__zone",
-        ).prefetch_related("card__tag").all()
+            "card",
+            "zone__zone",
+        )
+        #  card__types keeps the paradoxical check in the TCG Arena export off the database
+        .prefetch_related("card__tag", "card__types")
+        .all()
     )
     zones = (
         UserDeckListZone.objects.filter(decklist=decklist)

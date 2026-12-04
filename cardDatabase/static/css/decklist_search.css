@@ -67,6 +67,14 @@
     margin-top: 10px;
 }
 
+.decklist-text > .deck-tags{
+    margin-top: 6px;
+}
+
+.deck-tag-filter{
+    margin: 10px 0;
+}
+
 .decklist-meta-info{
     margin-top: 5px;
     display: flex;

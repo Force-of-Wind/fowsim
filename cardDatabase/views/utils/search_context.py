@@ -454,6 +454,14 @@ def get_deck_format_query(data):
     return deck_format_query
 
 
+def filter_decklists_by_tags(decklists, tags):
+    #  A deck has to carry every tag asked for: picking more tags narrows the results
+    deck_tag_links = DeckList.tags.through.objects
+    for slug in tags or []:
+        decklists = decklists.filter(Exists(deck_tag_links.filter(decklist=OuterRef("pk"), decktag__slug=slug)))
+    return decklists
+
+
 def sort_cards(cards, sort_by, is_reversed, pick_time_period=None):
     if sort_by == CONS.DATABASE_SORT_BY_MOST_RECENT or not sort_by:
         return sorted(
@@ -536,9 +544,10 @@ def decklist_search(decklist_form):
         deck_format_filter = get_deck_format_query(decklist_form.cleaned_data["deck_format"])
         decklists = DeckList.objects.exclude(get_unsupported_decklists_query()).distinct()
         decklists = decklists.filter(deck_format_filter)
+        decklists = filter_decklists_by_tags(decklists, decklist_form.cleaned_data["tags"])
         decklists = apply_deckcard_cardname_search(decklists, search_text, ["name"], text_exactness)
         decklists = decklists.filter(Q(**{"profile__user__username__icontains": text_user}))
-        decklists = decklists.order_by("-last_modified")
+        decklists = decklists.order_by("-last_modified").prefetch_related("tags")
 
     return decklists
 

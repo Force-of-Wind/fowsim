@@ -760,6 +760,93 @@ DECKLIST_DECK_TYPE_CHOICES = [
 # Decklist Pagination
 DECKLIST_PAGE_SIZE = 30
 
+# Deck tags. Users pick from a fixed list; there are no user-made tags. The tags live in the
+# database (the DeckTag model) so that a name can be changed in the admin. What is below is
+# only what a new database is seeded with: changing a name here does not rename a tag that exists.
+DECK_TAG_MAX = 5
+
+DECK_TAG_GROUP_INTENT = "intent"
+DECK_TAG_GROUP_BUILD = "build"
+DECK_TAG_GROUP_PLAYSTYLE = "playstyle"
+DECK_TAG_GROUP_COLOURS = "colours"
+
+DECK_TAG_GROUP_CHOICES = [
+    (DECK_TAG_GROUP_INTENT, "Intent"),
+    (DECK_TAG_GROUP_BUILD, "Build"),
+    (DECK_TAG_GROUP_PLAYSTYLE, "Playstyle"),
+    (DECK_TAG_GROUP_COLOURS, "Colours"),
+]
+
+# (slug, name, group, Font Awesome icon)
+DECK_TAG_DEFAULTS = [
+    ("casual", "Casual", DECK_TAG_GROUP_INTENT, "mug-hot"),
+    ("competitive", "Competitive", DECK_TAG_GROUP_INTENT, "ranking-star"),
+    ("tournament", "Tournament", DECK_TAG_GROUP_INTENT, "medal"),
+    ("thematic", "Thematic", DECK_TAG_GROUP_BUILD, "masks-theater"),
+    ("experimental", "Experimental", DECK_TAG_GROUP_BUILD, "flask"),
+    ("jank", "Jank", DECK_TAG_GROUP_BUILD, "dice"),
+    ("simple", "Simple", DECK_TAG_GROUP_BUILD, "feather"),
+    ("complex", "Complex", DECK_TAG_GROUP_BUILD, "puzzle-piece"),
+    ("burn", "Burn", DECK_TAG_GROUP_PLAYSTYLE, "fire"),
+    ("beatdown", "Beatdown", DECK_TAG_GROUP_PLAYSTYLE, "hand-fist"),
+    ("control", "Control", DECK_TAG_GROUP_PLAYSTYLE, "chess-rook"),
+    ("combo", "Combo", DECK_TAG_GROUP_PLAYSTYLE, "link"),
+    ("ramp", "Ramp", DECK_TAG_GROUP_PLAYSTYLE, "arrow-trend-up"),
+    ("tokens", "Tokens", DECK_TAG_GROUP_PLAYSTYLE, "clone"),
+    ("regalia", "Regalia", DECK_TAG_GROUP_PLAYSTYLE, "gem"),
+    ("recycle", "Recycle", DECK_TAG_GROUP_PLAYSTYLE, "recycle"),
+]
+
+# (name, attribute codes): a first name for every combination of two or more attributes, in
+# light, fire, water, wind, darkness order. The slug of these tags is built from the attributes
+# ("light-fire"), never from the name, because the names are expected to change.
+# Where the first names come from:
+#   two     the dimensions in the flavour texts of ATD-001 to ATD-010; light/wind has none there
+#           and takes the moon capital of Kaguya, the light/wind High God (DBV-095, GOG-069)
+#   three   the "Arena Expansion" cards of the High Gods (GOG, GRL, GRV). Asgard and Utgard are
+#           already two-attribute names, so Odin's arena is Valhalla and Loki's is Hrimheimr.
+#           Fire/water/wind has no arena and takes Attoractia, whose cards lean that way.
+#   four    no card has four attributes, so these are places whose cards all but skip the fifth
+#   five    Velmardian, after Velmar, the five-attribute goddess of Yomidgard (QSK-086)
+#   none    Kernlos, the keyword of the cards without an attribute
+_W, _R, _U, _G, _B = (
+    ATTRIBUTE_LIGHT_CODE,
+    ATTRIBUTE_FIRE_CODE,
+    ATTRIBUTE_WATER_CODE,
+    ATTRIBUTE_WIND_CODE,
+    ATTRIBUTE_DARKNESS_CODE,
+)
+
+DECK_TAG_COLOUR_DEFAULTS = [
+    ("Sandora", _W + _R),
+    ("Olympia", _W + _U),
+    ("Tsuki no Miyako", _W + _G),
+    ("Asgard", _W + _B),
+    ("Asakna", _R + _U),
+    ("Shalkai", _R + _G),
+    ("Yomidgard", _R + _B),
+    ("Millennia", _U + _G),
+    ("Utgard", _U + _B),
+    ("Seiz", _G + _B),
+    ("Dragon Valley", _W + _R + _U),
+    ("Mimi Festival", _W + _R + _G),
+    ("R'lyeh", _W + _R + _B),
+    ("Sky Round", _W + _U + _G),
+    ("Linorsphairia", _W + _U + _B),
+    ("Valhalla", _W + _G + _B),
+    ("Attoractia", _R + _U + _G),
+    ("Demonic World", _R + _U + _B),
+    ("Bone Field", _R + _G + _B),
+    ("Hrimheimr", _U + _G + _B),
+    ("Solaris", _W + _R + _U + _G),
+    ("Ma'at", _W + _R + _U + _B),
+    ("Yggdrasil", _W + _R + _G + _B),
+    ("Academy City", _W + _U + _G + _B),
+    ("Aeterna", _R + _U + _G + _B),
+    ("Velmardian", _W + _R + _U + _G + _B),
+    ("Kernlos", ATTRIBUTE_VOID_CODE),
+]
+
 SETS_IN_ORDER = [
     "PR",  # Promos
     "PR2015",

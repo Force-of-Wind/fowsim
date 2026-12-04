@@ -16,6 +16,8 @@ from cardDatabase.management.commands.importjson import remove_punctuation
 from cardDatabase.views.utils.search_context import searchable_set_and_name
 from fowsim import constants as CONS
 from cardDatabase.models.CardType import Card
+from cardDatabase.models.DeckList import DeckList
+from cardDatabase.models.DeckTag import DeckTag
 from cardDatabase.models.Spoilers import SpoilerSeason
 
 register = template.Library()
@@ -300,6 +302,98 @@ def colours_to_imgs(colours):
     for colour in colours:
         output += attribute_to_img_html(colour)
     return mark_safe(output)
+
+
+def _deck_tag_pip_style(attribute_codes):
+    """The pip of a colours tag: a disc split evenly between the attributes it stands for."""
+    colours = [f"var(--deck-tag-attr-{code})" for code in attribute_codes]
+    if len(colours) == 1:
+        return f"background: {colours[0]}"
+    if len(colours) == 2:
+        return f"background: linear-gradient(90deg, {colours[0]} 50%, {colours[1]} 50%)"
+    step = 360 / len(colours)
+    slices = [f"{colour} {round(i * step)}deg {round((i + 1) * step)}deg" for i, colour in enumerate(colours)]
+    return f"background: conic-gradient({', '.join(slices)})"
+
+
+def _deck_tag_view(tag):
+    """What the templates need of a DeckTag."""
+    is_colours = tag.group == CONS.DECK_TAG_GROUP_COLOURS
+    names = tag.attribute_names
+    return {
+        "slug": tag.slug,
+        "label": tag.name,
+        "group": tag.group,
+        "icon": tag.icon,
+        "pip_style": _deck_tag_pip_style(tag.attributes) if is_colours else "",
+        #  The colour names are lore, so the chip spells out which attributes they stand for
+        "hint": (" / ".join(names) if len(names) > 1 else "No attribute") if is_colours else "",
+        #  Which block of the picker the tag sits in: colours split by how many attributes
+        "section": f"{len(names)} attributes" if 1 < len(names) < 5 else tag.group,
+    }
+
+
+DECK_TAG_SECTIONS = [
+    (CONS.DECK_TAG_GROUP_INTENT, "Intent"),
+    (CONS.DECK_TAG_GROUP_BUILD, "Build"),
+    (CONS.DECK_TAG_GROUP_PLAYSTYLE, "Playstyle"),
+    ("2 attributes", "Two colours"),
+    ("3 attributes", "Three colours"),
+    ("4 attributes", "Four colours"),
+    (CONS.DECK_TAG_GROUP_COLOURS, "Five colours or none"),
+]
+
+
+@register.inclusion_tag("cardDatabase/html/deck_tags.html")
+def deck_tags(decklist, limit=0, username=""):
+    """
+    The deck's tags as chips. Each chip links to the decks sharing that tag: the decks of
+    `username` when one is given, every public deck otherwise. With a limit, the tags past it
+    fold into a "+n" chip. A list of decks should prefetch "tags".
+    """
+    tags = [_deck_tag_view(tag) for tag in decklist.tags.all()]
+    shown = tags[:limit] if limit else tags
+    if username:
+        filter_url = reverse("cardDatabase-view-users-decklist", kwargs={"username": username})
+    else:
+        filter_url = reverse("cardDatabase-decklist-search")
+    return {
+        "tags": shown,
+        "hidden_tags": [tag["label"] for tag in tags[len(shown) :]],
+        "filter_url": filter_url,
+    }
+
+
+@register.inclusion_tag("cardDatabase/html/deck_tag_picker.html")
+def deck_tag_picker(selected=None, max_tags=0, picker_id="", button_label="Tags", title="Deck tags"):
+    """
+    A button showing the tags picked so far, and the dialog it opens to pick them in. `selected`
+    is the slugs picked, or a deck whose tags are. With max_tags the dialog stops at that many
+    (see deck_tags.js). The checkboxes are named "tags", so inside a form they submit with it.
+    """
+    if isinstance(selected, DeckList):
+        selected = selected.tags.values_list("slug", flat=True)
+    selected = set(selected or [])
+    tags = [_deck_tag_view(tag) for tag in DeckTag.objects.all()]
+    sections = [
+        {
+            "label": label,
+            "tags": [{**tag, "selected": tag["slug"] in selected} for tag in tags if tag["section"] == key],
+        }
+        for key, label in DECK_TAG_SECTIONS
+    ]
+    return {
+        "sections": sections,
+        "max_tags": max_tags,
+        "picker_id": picker_id,
+        "button_label": button_label,
+        "title": title,
+    }
+
+
+@register.simple_tag
+def deck_tag_max():
+    return CONS.DECK_TAG_MAX
 
 
 @register.simple_tag

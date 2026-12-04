@@ -5,6 +5,7 @@ from importlib import import_module
 from .CardType import Card, CardColour, CardArtist
 from .User import Profile
 from .DeckList import DeckListCard, DeckListZone, DeckList
+from .DeckTag import DeckTag
 from .Spoilers import SpoilerSeason
 from .Banlist import CombinationBannedCards, BannedCard, Format
 from .Rulings import Ruling

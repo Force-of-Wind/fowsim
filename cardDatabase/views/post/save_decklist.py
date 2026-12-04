@@ -9,6 +9,7 @@ import json
 from cardDatabase.models import Format, DeckList, Card, TournamentPlayer
 from cardDatabase.models.DeckList import UserDeckListZone, DeckListCard, DeckListZone
 
+from cardDatabase.views.utils.deck_tags import clean_deck_tags
 from fowsim import constants as CONS
 
 
@@ -45,6 +46,11 @@ def post(request, decklist_id=None):
         if deck_edit_locked or over_edit_deadline:
             return HttpResponse("Deck is in tournament mode and cannot be edited!", status=400)
 
+    #  Clients that know nothing about tags send none, and the deck keeps the ones it has
+    tags = clean_deck_tags(data["tags"]) if "tags" in data else None
+    if tags is not None and len(tags) > CONS.DECK_TAG_MAX:
+        return HttpResponse(f"A deck can have at most {CONS.DECK_TAG_MAX} tags.", status=400)
+
     decklist.name = decklist_data["name"]
     decklist.comments = decklist_data["comments"]
     decklist.public = is_public
@@ -54,6 +60,8 @@ def post(request, decklist_id=None):
         decklist.shareMode = ""
         decklist.shareCode = ""
     decklist.save()
+    if tags is not None:
+        decklist.tags.set(tags)
     #  Remove old cards, then rebuild it
     DeckListCard.objects.filter(decklist__pk=decklist.pk).delete()
     UserDeckListZone.objects.filter(decklist__pk=decklist.pk).delete()

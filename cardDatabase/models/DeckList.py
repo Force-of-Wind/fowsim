@@ -24,6 +24,7 @@ class DeckList(models.Model):
         max_length=32, blank=True, null=True, default=None, choices=CONS.DECK_LIST_LOCK_MODE_CHOICES
     )
     deck_format = models.ForeignKey("Format", on_delete=models.CASCADE, default=Format.get_default)
+    tags = models.ManyToManyField("DeckTag", blank=True, related_name="decklists")
 
     def save(self, *args, **kwargs):
         self.last_modified = timezone.now()

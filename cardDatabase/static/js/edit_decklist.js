@@ -132,6 +132,9 @@ $(function() {
             data: JSON.stringify({
                 decklist_data: decklist_data,
                 is_public: $('#public-input').is(":checked"),
+                tags: $('#deck-tags-picker .deck-tag-input:checked').map(function () {
+                    return this.value;
+                }).get(),
                 deck_format: $('#deck-format-input').val()
             }),
             success: function (data) {

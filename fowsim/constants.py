@@ -801,13 +801,16 @@ DECK_TAG_DEFAULTS = [
 # light, fire, water, wind, darkness order. The slug of these tags is built from the attributes
 # ("light-fire"), never from the name, because the names are expected to change.
 # Where the first names come from:
-#   two     the dimensions in the flavour texts of ATD-001 to ATD-010; light/wind has none there
-#           and takes the moon capital of Kaguya, the light/wind High God (DBV-095, GOG-069)
-#   three   the "Arena Expansion" cards of the High Gods (GOG, GRL, GRV). Asgard and Utgard are
-#           already two-attribute names, so Odin's arena is Valhalla and Loki's is Hrimheimr.
-#           Fire/water/wind has no arena and takes Attoractia, whose cards lean that way.
-#   four    no card has four attributes, so these are places whose cards all but skip the fifth
-#   five    Velmardian, after Velmar, the five-attribute goddess of Yomidgard (QSK-086)
+#   two     the worlds of the ten High Gods, matched to the attribute pair each god has in the
+#           New Valhalla cluster (DBV-092 to DBV-100): Sandora for Nyarlathotep, Olympia for
+#           Alice and Zeus, Millennia for Kaguya, Asgard for Odin, Asakna for Genshi Tenson,
+#           Shalkai for Shiva, Yomidgard for Satan, Sky Round for Deus Ex Machina, Utgard for
+#           Loki and Seiz for Athenia. The world names are in the flavour texts of ATD-001 to ATD-010.
+#   three   the [Force Resonance] of the High God with those three attributes (GOG, GRL, GRV).
+#           Light/water/wind has two, <Moon> and <Future>, and takes the older one. Fire/water/wind
+#           has none and takes Attoractia, a world whose cards lean that way.
+#   four    no card has four attributes, so these are worlds whose cards all but skip the fifth
+#   five    Prismatic, the rules term for five attributes (QSK-086)
 #   none    Kernlos, the keyword of the cards without an attribute
 _W, _R, _U, _G, _B = (
     ATTRIBUTE_LIGHT_CODE,
@@ -820,30 +823,30 @@ _W, _R, _U, _G, _B = (
 DECK_TAG_COLOUR_DEFAULTS = [
     ("Sandora", _W + _R),
     ("Olympia", _W + _U),
-    ("Tsuki no Miyako", _W + _G),
+    ("Millennia", _W + _G),
     ("Asgard", _W + _B),
     ("Asakna", _R + _U),
     ("Shalkai", _R + _G),
     ("Yomidgard", _R + _B),
-    ("Millennia", _U + _G),
+    ("Sky Round", _U + _G),
     ("Utgard", _U + _B),
     ("Seiz", _G + _B),
-    ("Dragon Valley", _W + _R + _U),
-    ("Mimi Festival", _W + _R + _G),
-    ("R'lyeh", _W + _R + _B),
-    ("Sky Round", _W + _U + _G),
-    ("Linorsphairia", _W + _U + _B),
-    ("Valhalla", _W + _G + _B),
+    ("Flame", _W + _R + _U),
+    ("Nature", _W + _R + _G),
+    ("Chaos", _W + _R + _B),
+    ("Moon", _W + _U + _G),
+    ("Genesis", _W + _U + _B),
+    ("Faith", _W + _G + _B),
     ("Attoractia", _R + _U + _G),
-    ("Demonic World", _R + _U + _B),
-    ("Bone Field", _R + _G + _B),
-    ("Hrimheimr", _U + _G + _B),
+    ("Satan", _R + _U + _B),
+    ("Death", _R + _G + _B),
+    ("Trickery", _U + _G + _B),
     ("Solaris", _W + _R + _U + _G),
     ("Ma'at", _W + _R + _U + _B),
     ("Yggdrasil", _W + _R + _G + _B),
     ("Academy City", _W + _U + _G + _B),
     ("Aeterna", _R + _U + _G + _B),
-    ("Velmardian", _W + _R + _U + _G + _B),
+    ("Prismatic", _W + _R + _U + _G + _B),
     ("Kernlos", ATTRIBUTE_VOID_CODE),
 ]
 

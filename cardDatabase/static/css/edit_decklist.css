@@ -223,6 +223,10 @@
     padding-right: 5px;
 }
 
+.deck-tags-setting{
+    margin: 8px 0;
+}
+
 .comments-title, .settings-title{
     font-weight: bold;
     font-size: 18px;

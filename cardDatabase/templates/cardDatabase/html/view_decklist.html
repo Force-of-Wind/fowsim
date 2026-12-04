@@ -5,6 +5,7 @@
 {% block css %}
     {{ block.super }}
     <link rel="stylesheet" href="{% static 'css/view_decklist.css' %}">
+    <link rel="stylesheet" href="{% static 'css/deck_tags.css' %}">
 {% endblock %}
 
 {% block ogtitle %}{{ decklist.name }} - Force of Wind{% endblock %}
@@ -45,6 +46,7 @@
                 by <a href="{% url 'cardDatabase-view-users-decklist' decklist.profile.user.username %}">{{ decklist.profile.user.username }}</a>
             </div>
             <div class="decklist-decklist-type">Format: {{decklist.deck_format.name}} </div>
+            {% deck_tags decklist %}
             <input id="deck-id" hidden value="{{decklist.pk}}"/>
             {% if decklist.deck_lock or deckTournamentLocked %}
                 <p class="disabled-edit">

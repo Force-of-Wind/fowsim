@@ -1,0 +1,33 @@
+{# The button and chips stay on the page; the tags themselves are picked in the dialog (see deck_tags.js) #}
+<div class="deck-tag-picker"{% if picker_id %} id="{{ picker_id }}"{% endif %}{% if max_tags %} data-max-tags="{{ max_tags }}"{% endif %}>
+    <div class="deck-tag-picker-bar">
+        <button type="button" class="deck-tag-open"><i class="fa-solid fa-tags"></i> {{ button_label }}</button>
+        <div class="deck-tags deck-tag-summary"></div>
+    </div>
+    <dialog class="deck-tag-dialog" aria-label="{{ title }}">
+        <div class="deck-tag-dialog-header">
+            <span class="deck-tag-dialog-title">{{ title }}</span>
+            <button type="button" class="deck-tag-close" aria-label="Close">&times;</button>
+        </div>
+        <div class="deck-tag-dialog-body">
+            {% for section in sections %}
+                <div class="deck-tag-group">
+                    <span class="deck-tag-group-title">{{ section.label }}</span>
+                    <div class="deck-tags">
+                        {% for tag in section.tags %}
+                            <label class="deck-tag-toggle"{% if tag.hint %} title="{{ tag.hint }}"{% endif %}>
+                                <input type="checkbox" class="deck-tag-input" name="tags" value="{{ tag.slug }}"{% if tag.selected %} checked{% endif %}>
+                                <span class="deck-tag deck-tag-{{ tag.group }}">{% include 'cardDatabase/html/deck_tag_mark.html' %}{{ tag.label }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="deck-tag-dialog-footer">
+            <span class="deck-tag-count" aria-live="polite"></span>
+            <button type="button" class="deck-tag-clear">Clear</button>
+            <button type="button" class="deck-tag-close deck-tag-done">Done</button>
+        </div>
+    </dialog>
+</div>

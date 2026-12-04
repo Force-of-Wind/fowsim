@@ -419,6 +419,19 @@ body #banlists-page{
 }
 /* /Banlists */
 
+/* Deck tag picker */
+.deck-tag-dialog {
+    background: #202124;
+    color: #e8eaed;
+    border-color: #5f6368;
+}
+
+.deck-tag-dialog-header,
+.deck-tag-dialog-footer {
+    border-color: #3c4043;
+}
+/* /Deck tag picker */
+
 /* Pack opener / history modals & cards */
 .pack-modal-dialog {
     background: #303134;

@@ -16,6 +16,7 @@ def get(request, decklist_id=None):
     new_decklist = DeckList.objects.create(
         profile=request.user.profile, name=original_decklist.name, comments=original_decklist.comments
     )
+    new_decklist.tags.set(original_decklist.tags.all())
     cards = DeckListCard.objects.filter(decklist__pk=original_decklist.pk).select_related("zone")
     original_zones = UserDeckListZone.objects.filter(decklist__pk=original_decklist.pk).order_by("position", "pk")
 

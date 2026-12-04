@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{% static 'css/search.css' %}">
     <link rel="stylesheet" href="{% static 'css/decklist_search.css' %}">
     <link rel="stylesheet" href="{% static 'css/user_decklists.css' %}">
+    <link rel="stylesheet" href="{% static 'css/deck_tags.css' %}">
 {% endblock %}
 
 {% block mobilecss %}
@@ -26,6 +27,7 @@
     <script src="{% static 'js/search.js' %}" type="text/javascript"></script>
     <script src="{% static 'js/decklist_search.js' %}" type="text/javascript"></script>
     <script src="{% static 'js/user_decklists.js' %}" type="text/javascript"></script>
+    <script src="{% static 'js/deck_tags.js' %}" type="text/javascript"></script>
     <script type="text/javascript">
         let FOWDB_CURRENT_PAGE = {{ decklists.number }};
         let FOWDB_TOTAL_PAGES = {{ decklists.paginator.num_pages }};
@@ -86,6 +88,11 @@
                             </option>
                         {% endfor %}
                     </select>
+                </div>
+
+                <!-- Tag Filter -->
+                <div class="fieldWrapper tag-filter">
+                    {% deck_tag_picker decklist_form.tags.value 0 '' 'Filter by tags' 'Show decks that have all of these tags' %}
                 </div>
 
                 <!-- Deck Type Filter -->
@@ -222,6 +229,8 @@
                                 <div class="decklist-colors">
                                     {% colours_to_imgs decklist.get_colours %}
                                 </div>
+
+                                {% deck_tags decklist 3 viewed_user.username %}
 
                                 <!-- Meta Information -->
                                 <div class="decklist-meta">

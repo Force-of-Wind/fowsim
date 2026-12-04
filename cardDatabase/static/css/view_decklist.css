@@ -392,6 +392,10 @@ button.close.modal-close-btn {
     padding-bottom: 10px;
 }
 
+#image-container > .deck-tags {
+    margin: 6px 0;
+}
+
 .decklist-decklist-type {
     font-size: 14px;
     font-style: italic;

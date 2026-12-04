@@ -204,6 +204,10 @@ body.hasHover .decklist-card:hover {
     height: 19px;
 }
 
+.decklist-info > .deck-tags {
+    margin-bottom: 0.6rem;
+}
+
 .decklist-meta {
     display: grid;
     grid-template-columns: 1fr;

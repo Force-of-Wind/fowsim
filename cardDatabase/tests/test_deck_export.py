@@ -238,8 +238,35 @@ class TestRulerAreaShortcut:
         assert "// Extension Rule Area\n1 A Battleground [CMB-000]\n" in alceria
         assert "// Ruler\n1 A Ruler [RA-003]\n" in alceria
 
-        #  TCG Arena has no extension section, so it joins the extra deck
-        assert "//extra-deck\n1 A Battleground\n" in tcga_list(_cards_of(decklist))
+        #  TCG Arena has no extension section and keeps extension rules in the main deck
+        tcga = tcga_list(_cards_of(decklist))
+        assert "//maindeck\n1 A Ruler\n1 A Battleground\n" in tcga
+        assert "//extra-deck" not in tcga
+
+    def test_an_extension_rule_zone_goes_to_the_tcga_main_deck(
+        self, deck_with_zones, card_colour, card_type, extension_rule_type
+    ):
+        """'Extension Rule' must not be swept up by the catch-all 'ex' zone match."""
+        decklist, add = deck_with_zones
+        add("Main Deck", _make_card("A Resonator", "RA-005", card_colour, [card_type]), quantity=4)
+        add(
+            "Extension Rule",
+            _make_card("A Battleground", "CST-000", card_colour, [extension_rule_type]),
+            position=2,
+        )
+
+        tcga = tcga_list(_cards_of(decklist))
+        assert "//maindeck\n4 A Resonator\n1 A Battleground\n" in tcga
+        assert "//extra-deck" not in tcga
+
+        #  Alceria does have a section for them
+        assert "// Extension Rule Area\n1 A Battleground [CST-000]\n" in alceria_list(_cards_of(decklist))
+
+    def test_a_rune_zone_still_reaches_the_tcga_extra_deck(self, deck_with_zones, card_colour, rune_type):
+        decklist, add = deck_with_zones
+        add("Rune Deck", _make_card("A Rune", "RA-006", card_colour, [rune_type]), quantity=2)
+
+        assert "//extra-deck\n2 A Rune\n" in tcga_list(_cards_of(decklist))
 
     def test_a_rune_in_the_rune_deck_is_not_moved_twice(self, deck_with_zones, card_colour, rune_type):
         decklist, add = deck_with_zones

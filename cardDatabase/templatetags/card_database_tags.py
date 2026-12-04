@@ -442,10 +442,15 @@ def tcga_list(cards):
     for entry in _export_entries(cards):
         deck_card, card = entry
         zone_name = deck_card.zone.zone.name
-        if zone_name == "Ruler" and (_is_misplaced_rune(card) or _is_misplaced_extension_rule(card)):
-            #  Belongs with the rune deck, not alongside the ruler
+        if zone_name == "Ruler" and _is_misplaced_rune(card):
+            #  A rune parked in the ruler area belongs with the rune deck
             extra_deck.append(entry)
-        elif zone_name in ("Ruler", "Main Deck", "Magic Stone Deck"):
+        elif (
+            zone_name in ("Ruler", "Main Deck", "Magic Stone Deck")
+            #  TCG Arena has no extension rule section, they go in the main deck. Checked
+            #  before the catch-all below, which would otherwise read 'Extension' as 'Ex'.
+            or zone_name.strip().lower() in CONS.EXTENSION_RULE_ZONE_HEADINGS
+        ):
             main.append(entry)
         elif zone_name == "Side Deck":
             sideboard.append(entry)

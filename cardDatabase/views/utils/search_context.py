@@ -104,7 +104,9 @@ def advanced_search(advanced_form):
             advanced_form.cleaned_data["colour_match"],
             advanced_form.cleaned_data["colour_combination"],
         )
-        race_query = get_race_query(advanced_form.cleaned_data["race"])
+        race_queries = get_race_queries(
+            advanced_form.cleaned_data["race"], advanced_form.cleaned_data["race_match_all"]
+        )
         artist_query = get_artist_query(advanced_form.cleaned_data["artist"])
         set_query = get_set_query(advanced_form.cleaned_data["sets"])
 
@@ -115,7 +117,9 @@ def advanced_search(advanced_form):
                 set_query = get_set_query(list(format.sets.values_list("code", flat=True).distinct()), True)
                 ctx["advanced_form_data"]["sets"] = []
 
-        card_type_query = get_card_type_query(advanced_form.cleaned_data["card_type"])
+        card_type_queries = get_card_type_queries(
+            advanced_form.cleaned_data["card_type"], advanced_form.cleaned_data["card_type_match_all"]
+        )
         rarity_query = get_rarity_query(advanced_form.cleaned_data["rarity"])
         divinity_query = get_divinity_query(advanced_form.cleaned_data["divinity"])
         atk_query = get_atk_def_query(
@@ -134,10 +138,8 @@ def advanced_search(advanced_form):
             Card.objects.annotate(**attr_annotation)
             .filter(attr_query)
             .exclude(attr_exclusions)
-            .filter(race_query)
             .filter(artist_query)
             .filter(set_query)
-            .filter(card_type_query)
             .filter(rarity_query)
             .filter(divinity_query)
             .filter(atk_query)
@@ -152,7 +154,8 @@ def advanced_search(advanced_form):
             .distinct()
         )
 
-        for q in attr_extra_queries:
+        #  Races and card types are applied one filter() at a time so 'match all' can work
+        for q in race_queries + card_type_queries + attr_extra_queries:
             cards = cards.filter(q)
 
         cards = apply_text_search(
@@ -199,11 +202,30 @@ def get_search_form_ctx():
     }
 
 
+def _combine_any(queries):
+    """One Q matching a card that satisfies any of them."""
+    combined = Q()
+    for query in queries:
+        combined |= query
+    return combined
+
+
+def get_race_queries(data, match_all=False):
+    """Queries to chain with .filter() for the chosen races.
+
+    Matching all of them needs one filter() call per race: races is a many to many, so a
+    single Q asking for two race names can never match - each joined row holds one race.
+    """
+    if not data:
+        return []
+    per_race = [Q(races__name=race) for race in data]
+    return per_race if match_all else [_combine_any(per_race)]
+
+
 def get_race_query(data):
-    race_query = Q()
-    for race in data:
-        race_query |= Q(races__name=race)
-    return race_query
+    """Cards with any of the races, as a single Q."""
+    queries = get_race_queries(data)
+    return queries[0] if queries else Q()
 
 
 def get_artist_query(data):
@@ -235,14 +257,28 @@ def get_rarity_query(data):
     return rarity_query
 
 
-def get_card_type_query(data):
-    card_type_query = Q()
+def get_card_type_queries(data, match_all=False):
+    """Queries to chain with .filter() for the chosen card types.
+
+    Each chosen type still brings in the more specific types it covers, e.g. 'Addition'
+    also matches 'Addition:Field'. Matching all of them needs one filter() call per type,
+    for the same reason as the races.
+    """
+    if not data:
+        return []
+    per_type = []
     for card_type in data:
-        card_type_query |= Q(types__name=card_type)
-        if card_type in CONS.SEARCH_CARD_TYPES_INCLUDE:
-            for also_included_type in CONS.SEARCH_CARD_TYPES_INCLUDE[card_type]:
-                card_type_query |= Q(types__name=also_included_type)
-    return card_type_query
+        type_query = Q(types__name=card_type)
+        for also_included_type in CONS.SEARCH_CARD_TYPES_INCLUDE.get(card_type, []):
+            type_query |= Q(types__name=also_included_type)
+        per_type.append(type_query)
+    return per_type if match_all else [_combine_any(per_type)]
+
+
+def get_card_type_query(data):
+    """Cards with any of the card types, as a single Q."""
+    queries = get_card_type_queries(data)
+    return queries[0] if queries else Q()
 
 
 def get_not_card_type_query(data):

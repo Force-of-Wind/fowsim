@@ -75,7 +75,7 @@ class TestTagDefaults:
     def test_a_colour_tag_is_keyed_by_its_attributes_not_its_name(self):
         slugs = {row[1]: row[0] for row in deck_tag_defaults()}
 
-        assert slugs["Sandora"] == "light-fire"
+        assert slugs["Heat Ray"] == "light-fire"
         assert slugs["Kernlos"] == "no-attribute"
 
 
@@ -103,7 +103,7 @@ class TestSeedingAndRenaming:
         content = authenticated_client.get(url).content.decode()
 
         assert "Protopaterpolis" in content
-        assert "Sandora" not in content
+        assert "Heat Ray" not in content
         assert "tags=light-fire" in content
 
 
@@ -212,4 +212,4 @@ class TestFilteringByTags:
         for url in (user_url, view_url):
             content = authenticated_client.get(url).content.decode()
             assert "deck-tag-playstyle" in content
-            assert "Sandora" in content
+            assert "Heat Ray" in content

@@ -801,15 +801,12 @@ DECK_TAG_DEFAULTS = [
 # light, fire, water, wind, darkness order. The slug of these tags is built from the attributes
 # ("light-fire"), never from the name, because the names are expected to change.
 # Where the first names come from:
-#   two     the worlds of the ten High Gods, matched to the attribute pair each god has in the
-#           New Valhalla cluster (DBV-092 to DBV-100): Sandora for Nyarlathotep, Olympia for
-#           Alice and Zeus, Millennia for Kaguya, Asgard for Odin, Asakna for Genshi Tenson,
-#           Shalkai for Shiva, Yomidgard for Satan, Sky Round for Deus Ex Machina, Utgard for
-#           Loki and Seiz for Athenia. The world names are in the flavour texts of ATD-001 to ATD-010.
+#   two     the first dual stones, the "Magic Stone of ..." cards of CMF-096 to CMF-100 and
+#           TAT-094 to TAT-098, without the "Magic Stone of"
 #   three   the [Force Resonance] of the High God with those three attributes (GOG, GRL, GRV).
 #           Light/water/wind has two, <Moon> and <Future>, and takes the older one. Fire/water/wind
 #           has none and takes Attoractia, a world whose cards lean that way.
-#   four    no card has four attributes, so these are worlds whose cards all but skip the fifth
+#   four    no card has four attributes, so these are worlds picked by the community
 #   five    Prismatic, the rules term for five attributes (QSK-086)
 #   none    Kernlos, the keyword of the cards without an attribute
 _W, _R, _U, _G, _B = (
@@ -821,16 +818,16 @@ _W, _R, _U, _G, _B = (
 )
 
 DECK_TAG_COLOUR_DEFAULTS = [
-    ("Sandora", _W + _R),
-    ("Olympia", _W + _U),
-    ("Millennia", _W + _G),
-    ("Asgard", _W + _B),
-    ("Asakna", _R + _U),
-    ("Shalkai", _R + _G),
-    ("Yomidgard", _R + _B),
-    ("Sky Round", _U + _G),
-    ("Utgard", _U + _B),
-    ("Seiz", _G + _B),
+    ("Heat Ray", _W + _R),
+    ("Light Vapors", _W + _U),
+    ("Gusting Skies", _W + _G),
+    ("Heaven's Rift", _W + _B),
+    ("Hearth's Core", _R + _U),
+    ("Blasting Waves", _R + _G),
+    ("Scorched Bales", _R + _B),
+    ("Deep Wood", _U + _G),
+    ("Dark Depth", _U + _B),
+    ("Black Silence", _G + _B),
     ("Flame", _W + _R + _U),
     ("Nature", _W + _R + _G),
     ("Chaos", _W + _R + _B),
@@ -842,10 +839,10 @@ DECK_TAG_COLOUR_DEFAULTS = [
     ("Death", _R + _G + _B),
     ("Trickery", _U + _G + _B),
     ("Solaris", _W + _R + _U + _G),
-    ("Ma'at", _W + _R + _U + _B),
+    ("R'lyeh", _W + _R + _U + _B),
     ("Yggdrasil", _W + _R + _G + _B),
-    ("Academy City", _W + _U + _G + _B),
-    ("Aeterna", _R + _U + _G + _B),
+    ("Aeterna", _W + _U + _G + _B),
+    ("Protopaterpolis", _R + _U + _G + _B),
     ("Prismatic", _W + _R + _U + _G + _B),
     ("Kernlos", ATTRIBUTE_VOID_CODE),
 ]

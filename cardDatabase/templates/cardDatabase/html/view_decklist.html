@@ -185,10 +185,7 @@
             <a href="{% url 'cardDatabase-copy-decklist' decklist.pk %}"><button type="button" id="copy-decklist">Import to My Decklists</button></a>
             <button type="button" id="copy-image">Copy as Image</button>
             <br>
-            <button type="button" id="untap-export">Export to Untap</button>
-            <button type="button" id="tcga-export">Export to TCG Arena</button>
-            <div id="untap-list"><textarea>{% untap_list cards %}</textarea></div>
-            <div id="tcga-list"><textarea>{% tcga_list cards %}</textarea></div>
+            <button type="button" id="export-decklist" data-toggle="modal" data-target="#export-modal">Export Decklist</button>
             <br>
         </div>
         {% if cards %}
@@ -305,5 +302,64 @@
             </script>
         {% endif %}
         
+
+        {% comment %}
+            One modal for every export target. TCG Arena opens first.
+        {% endcomment %}
+        <div class="modal fade" id="export-modal" tabindex="-1" role="dialog"
+             aria-labelledby="export-modal-label" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="export-modal-label">Export Decklist</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body export-modal-body">
+                        <ul class="nav nav-tabs" id="export-tabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <a class="nav-link active" id="export-tcga-tab" data-toggle="tab"
+                                   href="#export-tcga" role="tab" aria-controls="export-tcga"
+                                   aria-selected="true">TCG Arena</a>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <a class="nav-link" id="export-alceria-tab" data-toggle="tab"
+                                   href="#export-alceria" role="tab" aria-controls="export-alceria"
+                                   aria-selected="false">Alceria</a>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <a class="nav-link" id="export-untap-tab" data-toggle="tab"
+                                   href="#export-untap" role="tab" aria-controls="export-untap"
+                                   aria-selected="false">Untap</a>
+                            </li>
+                        </ul>
+                        <div class="tab-content" id="export-tab-content">
+                            <div class="tab-pane fade show active" id="export-tcga" role="tabpanel"
+                                 aria-labelledby="export-tcga-tab">
+                                <p class="export-hint">Paste this into TCG Arena's deck importer.</p>
+                                <textarea class="export-list" id="tcga-list" readonly>{% tcga_list cards %}</textarea>
+                                <button type="button" class="export-copy" data-export-list="tcga-list">Copy to clipboard</button>
+                            </div>
+                            <div class="tab-pane fade" id="export-alceria" role="tabpanel"
+                                 aria-labelledby="export-alceria-tab">
+                                <p class="export-hint">Paste this into Alceria's deck importer.</p>
+                                <textarea class="export-list" id="alceria-list" readonly>{% alceria_list cards %}</textarea>
+                                <button type="button" class="export-copy" data-export-list="alceria-list">Copy to clipboard</button>
+                            </div>
+                            <div class="tab-pane fade" id="export-untap" role="tabpanel"
+                                 aria-labelledby="export-untap-tab">
+                                <p class="export-hint">Paste this into Untap's deck builder.</p>
+                                <textarea class="export-list" id="untap-list" readonly>{% untap_list cards %}</textarea>
+                                <button type="button" class="export-copy" data-export-list="untap-list">Copy to clipboard</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 {% endblock %}

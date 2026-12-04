@@ -306,6 +306,100 @@ def decklist_card_count(decklist):
     return decklist.cards.aggregate(Sum("quantity"))["quantity__sum"] or 0
 
 
+#  ---------------------------------------------------------------------------
+#  Deck exports
+#
+#  Every target groups the deck's zones into its own sections. Two rules are shared:
+#  a card is always exported as its front side, and runes/extension rules that people
+#  park in the ruler area are moved to the section they really belong to.
+#  ---------------------------------------------------------------------------
+
+_RULER_AREA_RUNE_TYPES = {CONS.CARD_TYPE_RUNE, CONS.CARD_TYPE_MASTER_RUNE}
+
+
+def _card_type_names(card):
+    #  The decklist view prefetches card__types, so this stays in python
+    return {card_type.name for card_type in card.types.all()}
+
+
+def _front_side_card_id(card):
+    """The card_id of this card's front side, or None when it already is one."""
+    set_number = card.set_number
+    if not set_number:
+        return None  # Unusual id like 'H3 Buy a Box' with no number to strip
+    #  CONS.OTHER_SIDE_CHARACTERS is ordered so 'J^' is tried before '^' and 'J'
+    for side_character in CONS.OTHER_SIDE_CHARACTERS:
+        if set_number.endswith(side_character):
+            return f"{card.set_code}-{set_number[: -len(side_character)]}"
+    return None
+
+
+def _resolve_front_sides(deck_cards):
+    """Map deck card pk -> the card to export, swapping back halves for their front side.
+
+    People routinely add the J-Ruler or warden half of a card instead of the front, which
+    every import tool then chokes on. Resolved in one query for the whole deck.
+    """
+    fronts = {}
+    wanted_ids = {}
+    for deck_card in deck_cards:
+        card = deck_card.card
+        if card.alternative_face == CONS.ALTERNATIVE_FACE_BOTTOM and card.alternative_partner:
+            fronts[deck_card.pk] = card.alternative_partner
+            continue
+        front_id = _front_side_card_id(card)
+        if front_id:
+            wanted_ids.setdefault(front_id, []).append(deck_card.pk)
+
+    if wanted_ids:
+        for front in Card.objects.filter(card_id__in=wanted_ids.keys()).prefetch_related("types"):
+            for deck_card_pk in wanted_ids[front.card_id]:
+                fronts[deck_card_pk] = front
+    return fronts
+
+
+def _export_entries(deck_cards):
+    """(deck_card, card to export) for the whole deck, front sides resolved."""
+    fronts = _resolve_front_sides(deck_cards)
+    return [(deck_card, fronts.get(deck_card.pk, deck_card.card)) for deck_card in deck_cards]
+
+
+def _is_misplaced_rune(card):
+    """A rune sitting in the ruler area, which is a shortcut people take while deck building."""
+    return bool(_card_type_names(card) & _RULER_AREA_RUNE_TYPES)
+
+
+def _is_misplaced_extension_rule(card):
+    """An extension rule sitting in the ruler area, same shortcut."""
+    return CONS.CARD_TYPE_EXTENSION_RULE in _card_type_names(card)
+
+
+def _plain_card_name(card):
+    return card.name
+
+
+def _tcga_card_name(card):
+    #  A paradoxical card shares its name with the normal printing, so mark it to tell them apart
+    if CONS.CARD_TYPE_PARADOXICAL in _card_type_names(card):
+        return f"{card.name}{CONS.PARADOXICAL_DISPLAY_SUFFIX}"
+    return card.name
+
+
+def _alceria_card_name(card):
+    #  The printing is always spelled out, so same-named cards can never be mixed up
+    return f"{card.name} [{card.card_id}]"
+
+
+def _export_section(header, entries, name_for_card):
+    """One section of an export list, or nothing at all when it holds no cards."""
+    if not entries:
+        return ""
+    output = f"{header}\n"
+    for deck_card, card in entries:
+        output += f"{deck_card.quantity} {name_for_card(card)}\n"
+    return output + "\n"
+
+
 @register.simple_tag
 def untap_list(cards):
     starting_area = []
@@ -314,61 +408,30 @@ def untap_list(cards):
     stone_deck = []
     face_down = []
     other = []
-    for card in cards:
-        if card.zone.zone.name == "Main Deck":
-            main.append(card)
-        elif card.zone.zone.name == "Side Deck":
-            sideboard.append(card)
-        elif card.zone.zone.name == "Magic Stone Deck":
-            stone_deck.append(card)
-        elif card.zone.zone.name == "Ruler":
-            starting_area.append(card)
-        elif (
-            "stranger" in card.zone.zone.name.lower()
-            or "rune" in card.zone.zone.name.lower()
-            or "extra" in card.zone.zone.name.lower()
-        ):
-            face_down.append(card)
+    for entry in _export_entries(cards):
+        zone_name = entry[0].zone.zone.name
+        if zone_name == "Main Deck":
+            main.append(entry)
+        elif zone_name == "Side Deck":
+            sideboard.append(entry)
+        elif zone_name == "Magic Stone Deck":
+            stone_deck.append(entry)
+        elif zone_name == "Ruler":
+            starting_area.append(entry)
+        elif "stranger" in zone_name.lower() or "rune" in zone_name.lower() or "extra" in zone_name.lower():
+            face_down.append(entry)
         else:
-            other.append(card)
+            other.append(entry)
 
-    output = ""
-    if len(main) > 0:
-        output += "//deck-1\n"
-        for card in main:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
+    return (
+        _export_section("//deck-1", main, _plain_card_name)
+        + _export_section("//play-1", starting_area, _plain_card_name)
+        + _export_section("//sideboard-1", sideboard, _plain_card_name)
+        + _export_section("//deck-2", stone_deck, _plain_card_name)
+        + _export_section("//pile-facedown", face_down, _plain_card_name)
+        + _export_section("//others", other, _plain_card_name)
+    )
 
-    if len(starting_area) > 0:
-        output += "//play-1\n"
-        for card in starting_area:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
-
-    if len(sideboard) > 0:
-        output += "//sideboard-1\n"
-        for card in sideboard:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
-
-    if len(stone_deck) > 0:
-        output += "//deck-2\n"
-        for card in stone_deck:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
-
-    if len(face_down) > 0:
-        output += "//pile-facedown\n"
-        for card in face_down:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
-
-    if len(other) > 0:
-        output += "//others\n"
-        for card in other:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
-    return output
 
 @register.simple_tag
 def tcga_list(cards):
@@ -376,51 +439,51 @@ def tcga_list(cards):
     sideboard = []
     extra_deck = []
     other = []
-    for card in cards:
-        if card.zone.zone.name == "Ruler":
-            main.append(card)
-        elif card.zone.zone.name == "Main Deck":
-            main.append(card)
-        elif card.zone.zone.name == "Magic Stone Deck":
-            main.append(card)
-        elif card.zone.zone.name == "Side Deck":
-            sideboard.append(card)
-
+    for entry in _export_entries(cards):
+        deck_card, card = entry
+        zone_name = deck_card.zone.zone.name
+        if zone_name == "Ruler" and (_is_misplaced_rune(card) or _is_misplaced_extension_rule(card)):
+            #  Belongs with the rune deck, not alongside the ruler
+            extra_deck.append(entry)
+        elif zone_name in ("Ruler", "Main Deck", "Magic Stone Deck"):
+            main.append(entry)
+        elif zone_name == "Side Deck":
+            sideboard.append(entry)
         elif (
-            "stranger" in card.zone.zone.name.lower()
-            or "rune" in card.zone.zone.name.lower()
-            or "extra" in card.zone.zone.name.lower()
-            or "ex" in card.zone.zone.name.lower()
+            "stranger" in zone_name.lower()
+            or "rune" in zone_name.lower()
+            or "extra" in zone_name.lower()
+            or "ex" in zone_name.lower()
         ):
-            extra_deck.append(card)
+            extra_deck.append(entry)
         else:
-            other.append(card)
+            other.append(entry)
 
-    output = ""
-    if len(main) > 0:
-        output += "//maindeck\n"
-        for card in main:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"    
+    #  TCG Arena is the only export that marks paradoxical cards
+    return (
+        _export_section("//maindeck", main, _tcga_card_name)
+        + _export_section("//extra-deck", extra_deck, _tcga_card_name)
+        + _export_section("//sideboard", sideboard, _tcga_card_name)
+        + _export_section("//others", other, _tcga_card_name)
+    )
 
-    if len(extra_deck) > 0:
-        output += "//extra-deck\n"
-        for card in extra_deck:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
 
-    if len(sideboard) > 0:
-        output += "//sideboard\n"
-        for card in sideboard:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
+@register.simple_tag
+def alceria_list(cards):
+    by_zone = {zone: [] for zone in CONS.ALCERIA_ZONE_ORDER}
+    for entry in _export_entries(cards):
+        deck_card, card = entry
+        zone = CONS.ALCERIA_ZONE_BY_HEADING.get(deck_card.zone.zone.name.strip().lower())
+        if zone is None:
+            continue  # Alceria has no section for a zone of someone's own, like 'Maybeboard'
+        if zone == CONS.ALCERIA_ZONE_RULER:
+            if _is_misplaced_rune(card):
+                zone = CONS.ALCERIA_ZONE_RUNE_DECK
+            elif _is_misplaced_extension_rule(card):
+                zone = CONS.ALCERIA_ZONE_EXTENSION_RULE_AREA
+        by_zone[zone].append(entry)
 
-    if len(other) > 0:
-        output += "//others\n"
-        for card in other:
-            output += f"{str(card.quantity)} {card.card.name}\n"
-        output += "\n"
-    return output
+    return "".join(_export_section(f"// {zone}", by_zone[zone], _alceria_card_name) for zone in CONS.ALCERIA_ZONE_ORDER)
 
 
 @register.simple_tag

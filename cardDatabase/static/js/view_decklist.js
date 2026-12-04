@@ -33,22 +33,34 @@ $(function(){
         });
     }
 
-    $('#untap-export').click(function(e){
-        $(this).hide();
-        $('#untap-list').addClass('show-untap');
+    // Export modal: one dialog, one tab per export target
+    $('.export-list').focus(function(e){
+        this.select();
     });
 
-    $('#untap-list textarea').focus(function(e){
-         this.select();
+    $('.export-copy').click(function(e){
+        let $button = $(this);
+        let listEl = document.getElementById($button.data('export-list'));
+        if (!listEl) {
+            return;
+        }
+        listEl.select();
+        listEl.setSelectionRange(0, listEl.value.length);
+        navigator.clipboard.writeText(listEl.value);
+        let originalLabel = $button.data('original-label') || $button.text();
+        $button.data('original-label', originalLabel).text('Copied!');
+        clearTimeout($button.data('reset-timer'));
+        $button.data('reset-timer', setTimeout(() => $button.text(originalLabel), 1500));
     });
 
-    $('#tcga-export').click(function(e){
-        $(this).hide();
-        $('#tcga-list').addClass('show-tcga');
+    // Selecting the text of a tab that was hidden when the modal opened doesn't work in
+    // every browser, so focus it once its tab is shown instead.
+    $('#export-tabs a[data-toggle="tab"]').on('shown.bs.tab', function(e){
+        $($(this).attr('href')).find('.export-list').trigger('focus');
     });
 
-    $('#tcga-list textarea').focus(function(e){
-         this.select();
+    $('#export-modal').on('shown.bs.modal', function(e){
+        $(this).find('.tab-pane.active .export-list').trigger('focus');
     });
 
     $('.deck-zone-count').each(function(index){

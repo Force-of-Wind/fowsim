@@ -1,5 +1,6 @@
 $(function() {
     let LAST_DATABASE_URL = '';
+    const zoneRefreshBc = new BroadcastChannel("refresh_channel");
     function setupCardClickables(){
         // Remove duplicate listeners when it gets called multiple times while generating new card html       
         const refreshBc = new BroadcastChannel("refresh_channel");
@@ -30,31 +31,20 @@ $(function() {
         $(".card-quantity-input").change(() => {refreshBc.postMessage('refresh')});
         $('.remove-zone span').unbind('click');
         $('.remove-zone span').click(function(event){
-            let el_title = $(this).parent().siblings('.deck-zone-title').text().trim();
+            let $zone = $(this).closest('.deck-zone');
+            let el_title = getZoneName($zone);
             if(confirm(`Are you sure you want to delete the zone: ${el_title}`)) {
+                $zone.remove();
                 if (FOWDB_IS_MOBILE) {
-                    $('#zone-counts .zone-count-title').each(function (index) {
-                        if ($(this).html().trim() == el_title) {
-                            $(this).next().remove();
-                            $(this).remove();                            
-                            return false;
-                        }
-                    });
-                }
-                $(this).parents('.deck-zone').remove();
-                if (!FOWDB_IS_MOBILE) {
+                    refreshMobileZoneCounts();
+                } else {
                     setupCardOverlay();
                 }
+                updateZoneMoveButtons();
+                storeCollapsedZoneNames();
                 refreshBc.postMessage('refresh');
             }
         });
-
-        if (FOWDB_IS_MOBILE) {
-            $('.deck-zone-title').on('focusin', function () {
-                $(this).data('prev-val', $(this).html().trim());
-                refreshBc.postMessage('refresh');
-            });
-        }
         $('.decklist-name').off('paste').on('paste', () => {handlePaste; refreshBc.postMessage('refresh');});
         $('.deck-zone-title').unbind('blur keyup paste copy cut delete mouseup');
         $('.deck-zone-title').on('blur keyup paste copy cut delete mouseup', function (event) {
@@ -63,18 +53,12 @@ $(function() {
                 refreshBc.postMessage('refresh');
             }
             if (FOWDB_IS_MOBILE){
-                let prev_val = $(this).data('prev-val');
-                let that = this;
-                $('.zone-count-title').each(function(index){
-                    if ($(this).html().trim() == prev_val){
-                        $(this).html($(that).html().trim());
-                        $(that).data('prev-val', $(that).html().trim());
-                        refreshBc.postMessage('refresh');
-                        return false;
-                    }
-                });
+                refreshMobileZoneCounts();
+                storeCollapsedZoneNames();
+                refreshBc.postMessage('refresh');
             } else {
                 setupCardOverlay();
+                storeCollapsedZoneNames();
                 refreshBc.postMessage('refresh');
             }
         });
@@ -97,17 +81,12 @@ $(function() {
     setupCardClickables();
     function setZoneCount(el){
         let zone_count = 0;
-        let zone_name = $(el).find('.deck-zone-title').text().trim();
         $(el).find('.card-quantity').each(function(count_index){
-            zone_count += parseInt($(this).find('input').val());
+            zone_count += parseInt($(this).find('input').val(), 10) || 0;
         });
         $(el).find('.zone-count').html(`[${zone_count}]`);
         if (FOWDB_IS_MOBILE){
-            $('#zone-counts .zone-count-title').each(function(index){
-                if ($(this).html().trim() == zone_name ){
-                    $(this).next().html(zone_count);
-                }
-            });
+            refreshMobileZoneCounts();
         }
     }
 
@@ -168,20 +147,199 @@ $(function() {
     }
     $('#save-deck-button').click(saveDeck);
 
+    // Keep in sync with the zone header in edit_decklist.html / edit_decklist_mobile.html
+    function getNewZoneHtml(){
+        return `<div class="deck-zone">
+                    <div class="deck-zone-title-container">
+                        <span class="zone-drag-handle" title="Drag to reorder this zone">&#8759;</span>
+                        <span class="zone-collapse-toggle" role="button" tabindex="0" aria-expanded="true" title="Collapse or expand this zone">&#9662;</span>
+                        <div class="zone-count">[0]</div>
+                        <span class="deck-zone-title" contenteditable="true">New Zone</span>
+                        <div class="zone-controls">
+                            <span class="zone-move-up" role="button" tabindex="0" title="Move this zone up">&#9650;</span>
+                            <span class="zone-move-down" role="button" tabindex="0" title="Move this zone down">&#9660;</span>
+                            <div class="remove-zone"><span>&#10006;</span></div>
+                        </div>
+                    </div>
+                    <div class="deck-zone-cards"></div>
+                </div>`;
+    }
+
     $('#new-zone-button').on('click', function (event) {
-        let output = `<div class="deck-zone"><div class="deck-zone-title-container"><div class="zone-count">[0]</div><span class="deck-zone-title" contenteditable="true">New Zone</span><div class="remove-zone"><span>&#10006;</span></div></div><div class="deck-zone-cards"></div></div>`;
-        $('.deck-zones-container').append(output);
+        $('.deck-zones-container').append(getNewZoneHtml());
         if(FOWDB_IS_MOBILE) {
-            let counts_output = `<div class="zone-count-title">New Zone</div> <div class="zone-count-preview">0</div>`
-            $('#zone-counts').append(counts_output)
+            refreshMobileZoneCounts();
         } else {
             // If any search results are showing, add the new zone to those cards
             setupCardOverlay();
             setupDraggableCards();
         }
+        updateZoneMoveButtons();
         setupCardClickables();
         setupEditableContent();
     });
+
+    /* ------------------------------------------------------------------
+       Collapsing zones and rearranging them.
+
+       Desktop drags the zone by its handle (jQuery UI sortable). Touch devices
+       get the up/down buttons, which are shown everywhere so there is always a
+       keyboard/click route as well. Zone order is read straight from the DOM
+       when saving, so moving a zone here is all that is needed to persist it.
+       ------------------------------------------------------------------ */
+
+    function getZoneName($zone){
+        return $zone.find('.deck-zone-title').first().text().trim();
+    }
+
+    function getCollapsedStorageKey(){
+        return `fowdb-collapsed-zones-${window.location.pathname.split('/')[2]}`;
+    }
+
+    function readCollapsedZoneNames(){
+        try {
+            let stored = JSON.parse(window.localStorage.getItem(getCollapsedStorageKey()));
+            return Array.isArray(stored) ? stored : [];
+        } catch (e) {
+            return []; // Storage can be unavailable (private browsing) or hold stale junk
+        }
+    }
+
+    function storeCollapsedZoneNames(){
+        let names = [];
+        $('.deck-zone.zone-collapsed').each(function(){
+            names.push(getZoneName($(this)));
+        });
+        try {
+            window.localStorage.setItem(getCollapsedStorageKey(), JSON.stringify(names));
+        } catch (e) {
+            // Collapsed state just won't be remembered, nothing else to do
+        }
+    }
+
+    function setZoneCollapsed($zone, collapsed){
+        $zone.toggleClass('zone-collapsed', collapsed);
+        $zone.find('.zone-collapse-toggle').attr('aria-expanded', collapsed ? 'false' : 'true');
+        storeCollapsedZoneNames();
+    }
+
+    function expandZone($zone){
+        // Adding a card to a collapsed zone should show what just happened
+        if ($zone.hasClass('zone-collapsed')){
+            setZoneCollapsed($zone, false);
+        }
+    }
+
+    function applyStoredCollapsedZones(){
+        let collapsed = readCollapsedZoneNames();
+        if (!collapsed.length) {
+            return;
+        }
+        $('.deck-zone').each(function(){
+            let $zone = $(this);
+            if (collapsed.indexOf(getZoneName($zone)) !== -1){
+                $zone.addClass('zone-collapsed');
+                $zone.find('.zone-collapse-toggle').attr('aria-expanded', 'false');
+            }
+        });
+    }
+
+    function refreshMobileZoneCounts(){
+        // Rebuilt from the zones themselves so the sidebar matches their names, counts and order
+        let $counts = $('#zone-counts');
+        if (!$counts.length) {
+            return;
+        }
+        $counts.empty();
+        $('.deck-zone').each(function(){
+            let zone_count = 0;
+            $(this).find('.card-quantity-input').each(function(){
+                zone_count += parseInt($(this).val(), 10) || 0;
+            });
+            $counts.append($('<div class="zone-count-title"></div>').text(getZoneName($(this))));
+            $counts.append($('<div class="zone-count-preview"></div>').text(zone_count));
+        });
+    }
+
+    function updateZoneMoveButtons(){
+        let $zones = $('.deck-zones-container > .deck-zone');
+        $zones.find('.zone-move-up, .zone-move-down').removeClass('zone-move-disabled');
+        $zones.first().find('.zone-move-up').addClass('zone-move-disabled');
+        $zones.last().find('.zone-move-down').addClass('zone-move-disabled');
+    }
+
+    function onZonesReordered(){
+        updateZoneMoveButtons();
+        if (FOWDB_IS_MOBILE) {
+            refreshMobileZoneCounts();
+        } else {
+            setupCardOverlay(); // Rebuild the 'Add to <zone>' overlays in the new order
+        }
+        zoneRefreshBc.postMessage('refresh');
+    }
+
+    function moveZone($zone, direction){
+        let $sibling = direction < 0 ? $zone.prev('.deck-zone') : $zone.next('.deck-zone');
+        if (!$sibling.length) {
+            return; // Already at the top/bottom
+        }
+        if (direction < 0) {
+            $zone.insertBefore($sibling);
+        } else {
+            $zone.insertAfter($sibling);
+        }
+        onZonesReordered();
+    }
+
+    function setupZoneControls(){
+        // Delegated so zones added after page load work without rebinding
+        $('.deck-zones-container')
+            .off('click.fowzones keydown.fowzones')
+            .on('click.fowzones', '.zone-collapse-toggle', function (event) {
+                event.preventDefault();
+                let $zone = $(this).closest('.deck-zone');
+                setZoneCollapsed($zone, !$zone.hasClass('zone-collapsed'));
+            })
+            .on('click.fowzones', '.zone-move-up', function (event) {
+                event.preventDefault();
+                moveZone($(this).closest('.deck-zone'), -1);
+            })
+            .on('click.fowzones', '.zone-move-down', function (event) {
+                event.preventDefault();
+                moveZone($(this).closest('.deck-zone'), 1);
+            })
+            .on('keydown.fowzones', '.zone-collapse-toggle, .zone-move-up, .zone-move-down', function (event) {
+                if (event.keyCode === 13 || event.keyCode === 32) { // Enter or Space
+                    event.preventDefault();
+                    $(this).trigger('click');
+                }
+            });
+    }
+
+    function setupZoneSortable(){
+        // Touch devices use the up/down buttons instead, html5 drag/drop isn't reliable there
+        if (FOWDB_IS_MOBILE || typeof $.fn.sortable !== 'function') {
+            return;
+        }
+        $('.deck-zones-container').sortable({
+            items: '> .deck-zone',
+            handle: '.zone-drag-handle', // So dragging cards and editing titles still work
+            axis: 'y',
+            tolerance: 'pointer',
+            cursor: 'grabbing',
+            placeholder: 'deck-zone-drop-placeholder',
+            forcePlaceholderSize: true,
+            update: onZonesReordered
+        });
+    }
+
+    applyStoredCollapsedZones();
+    setupZoneControls();
+    setupZoneSortable();
+    updateZoneMoveButtons();
+    if (FOWDB_IS_MOBILE) {
+        refreshMobileZoneCounts();
+    }
 
     function hoverCardMouseOver(event){
         $(this).find('img').addClass('show-hover');
@@ -322,6 +480,7 @@ $(function() {
             let card_id = $(this).closest('.card').data('card-id');
             let card_img_urls = $(this).closest('.card').data('card-image-urls');
             let deck_zone_cards = deck_zone.find('.deck-zone-cards');
+            expandZone(deck_zone);
             let card_matches = deck_zone_cards.find(`.deck-zone-card`).filter(function(){
                 return $(this).data('grouping-key') === grouping_key;
             });
@@ -391,6 +550,7 @@ $(function() {
                 // if somebody drops it on the title of a zone we still want it to work.
                 let droppedOnCard = $(event.target).closest('.deck-zone-card');
                 let droppedOnZone = $(event.target).closest('.deck-zone');
+                expandZone(droppedOnZone);
                 let deckZoneCards = $(droppedOnZone[0]).children('.deck-zone-cards')[0];
 
                 let previousParent = $(dragged).parent().parent();
@@ -535,6 +695,7 @@ $(function() {
                 let zone_name = $(this).data('zone-name');
                 let deck_zone = $(`.deck-zone .deck-zone-title:contains('${zone_name}')`).parent().parent();
                 let deck_zone_cards = deck_zone.find('.deck-zone-cards');
+                expandZone(deck_zone);
                 let card_matches = deck_zone_cards.find(`.deck-zone-card`).filter(function(){
                     return $(this).data('grouping-key') === grouping_key;
                 });

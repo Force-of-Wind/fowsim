@@ -77,6 +77,14 @@ class DeckListZone(models.Model):
 
 
 class UserDeckListZone(models.Model):
+    class Meta:
+        app_label = "cardDatabase"
+        #  pk is a tie breaker so zones never shuffle around when two share a position
+        ordering = ["position", "pk"]
+
+    def __str__(self):
+        return f"{self.zone.name} ({self.decklist.name})"
+
     decklist = models.ForeignKey("DeckList", on_delete=models.CASCADE)
     position = models.IntegerField(blank=False, null=False)
     zone = models.ForeignKey("DeckListZone", on_delete=models.CASCADE)

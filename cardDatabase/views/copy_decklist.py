@@ -16,14 +16,19 @@ def get(request, decklist_id=None):
     new_decklist = DeckList.objects.create(
         profile=request.user.profile, name=original_decklist.name, comments=original_decklist.comments
     )
-    cards = DeckListCard.objects.filter(decklist__pk=original_decklist.pk)
-    original_zones = UserDeckListZone.objects.filter(decklist__pk=original_decklist.pk)
+    cards = DeckListCard.objects.filter(decklist__pk=original_decklist.pk).select_related("zone")
+    original_zones = UserDeckListZone.objects.filter(decklist__pk=original_decklist.pk).order_by("position", "pk")
 
-    for zone in original_zones:
-        UserDeckListZone.objects.create(decklist=new_decklist, position=zone.position, zone=zone.zone)
+    #  Map the original zone to its copy by pk; looking the copy up by (position, zone) breaks
+    #  when the original deck has two zones sharing a position or a name.
+    zone_copies = {}
+    for position, zone in enumerate(original_zones):
+        zone_copies[zone.pk] = UserDeckListZone.objects.create(decklist=new_decklist, position=position, zone=zone.zone)
 
     for card in cards:
-        zone = UserDeckListZone.objects.get(decklist=new_decklist, position=card.zone.position, zone=card.zone.zone)
+        zone = zone_copies.get(card.zone_id)
+        if zone is None:
+            continue
         DeckListCard.objects.create(
             decklist=new_decklist, card=card.card, position=card.position, zone=zone, quantity=card.quantity
         )

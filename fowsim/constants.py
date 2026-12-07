@@ -552,7 +552,7 @@ SET_DATA = {
         {
             "name": "Island",
             "sets": [
-                {"code": "ESD1", "name": "Island Cluster Starter Deck 1"},
+                {"code": "ISD1", "name": "Island Cluster Starter Deck 1"},
                 {"code": "ISD2", "name": "Island Cluster Starter Deck 2"},
                 {"code": "NEV", "name": "Welcome to Neverland"},
                 {"code": "DMF", "name": "Dead Man's Flag"},

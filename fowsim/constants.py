@@ -1391,6 +1391,8 @@ SEARCH_SETS_INCLUDE = {
         "MC12",
     ],
     "NEV": [
+        "ISD1",
+        "ISD2",
         "NEV Buy a Box",
         "NEV Prerelease Party",
     ],

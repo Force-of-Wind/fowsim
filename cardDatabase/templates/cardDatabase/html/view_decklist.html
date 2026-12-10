@@ -256,7 +256,7 @@
                 {% else %}
                 const mobile = false;
                 {% endif %}
-                let cards = JSON.parse('{% cards_to_json cards %}');
+                let cards = {% cards_to_json cards %};
                 const toggledZones = ['Main Deck', 'Main'];
                 Chart.defaults.borderColor = 'gray';
 
@@ -264,11 +264,10 @@
 
                 $(function() {
                     zones.forEach((zone) => {
-                        if(toggledZones.includes(zone))
-                            $('#zones-select').append(`<option selected value="${zone}">${zone}</option>`);
-                        else
-                            $('#zones-select').append(`<option value="${zone}">${zone}</option>`);
-
+                        // Zone names are user-controlled: set them as text/value, never as HTML
+                        $('#zones-select').append(
+                            $('<option>').val(zone).text(zone).prop('selected', toggledZones.includes(zone))
+                        );
                     });
 
                     initStatistics(

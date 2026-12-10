@@ -1,3 +1,17 @@
+/**
+ * Escape a value for safe interpolation into an HTML string (element content or a quoted attribute).
+ * Use this whenever user-controlled data (deck names, zone names, usernames, ...) is put into an HTML
+ * template string. Prefer building elements with jQuery .text()/.attr()/.val() where practical.
+ */
+function escapeHtml(value) {
+    return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 $(function(){
     if (!FOWDB_IS_MOBILE) {
         $('.referenced-card').mouseover(function (event) {

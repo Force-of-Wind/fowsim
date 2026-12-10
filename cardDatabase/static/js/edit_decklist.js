@@ -1,5 +1,13 @@
 $(function() {
     let LAST_DATABASE_URL = '';
+
+    // Find a deck zone by its exact (user-controlled) name without interpolating it into a selector
+    function findDeckZoneByName(zone_name){
+        return $('.deck-zone .deck-zone-title').filter(function(){
+            return $(this).text().trim() === String(zone_name);
+        }).parent().parent();
+    }
+
     function setupCardClickables(){
         // Remove duplicate listeners when it gets called multiple times while generating new card html       
         const refreshBc = new BroadcastChannel("refresh_channel");
@@ -34,7 +42,7 @@ $(function() {
             if(confirm(`Are you sure you want to delete the zone: ${el_title}`)) {
                 if (FOWDB_IS_MOBILE) {
                     $('#zone-counts .zone-count-title').each(function (index) {
-                        if ($(this).html().trim() == el_title) {
+                        if ($(this).text().trim() == el_title) {
                             $(this).next().remove();
                             $(this).remove();                            
                             return false;
@@ -51,11 +59,11 @@ $(function() {
 
         if (FOWDB_IS_MOBILE) {
             $('.deck-zone-title').on('focusin', function () {
-                $(this).data('prev-val', $(this).html().trim());
+                $(this).data('prev-val', $(this).text().trim());
                 refreshBc.postMessage('refresh');
             });
         }
-        $('.decklist-name').off('paste').on('paste', () => {handlePaste; refreshBc.postMessage('refresh');});
+        $('.decklist-name').off('paste').on('paste', (event) => {handlePaste(event); refreshBc.postMessage('refresh');});
         $('.deck-zone-title').unbind('blur keyup paste copy cut delete mouseup');
         $('.deck-zone-title').on('blur keyup paste copy cut delete mouseup', function (event) {
             if (event.type == 'paste'){
@@ -66,9 +74,9 @@ $(function() {
                 let prev_val = $(this).data('prev-val');
                 let that = this;
                 $('.zone-count-title').each(function(index){
-                    if ($(this).html().trim() == prev_val){
-                        $(this).html($(that).html().trim());
-                        $(that).data('prev-val', $(that).html().trim());
+                    if ($(this).text().trim() == prev_val){
+                        $(this).text($(that).text().trim());
+                        $(that).data('prev-val', $(that).text().trim());
                         refreshBc.postMessage('refresh');
                         return false;
                     }
@@ -104,7 +112,7 @@ $(function() {
         $(el).find('.zone-count').html(`[${zone_count}]`);
         if (FOWDB_IS_MOBILE){
             $('#zone-counts .zone-count-title').each(function(index){
-                if ($(this).html().trim() == zone_name ){
+                if ($(this).text().trim() == zone_name ){
                     $(this).next().html(zone_count);
                 }
             });
@@ -113,8 +121,9 @@ $(function() {
 
    function handlePaste(event){
        event.preventDefault();
-       let paste = window.event.clipboardData.getData('text');
-       document.execCommand("insertHTML", false, paste);
+       let paste = (event.originalEvent || event).clipboardData.getData('text');
+       // insertText, not insertHTML: pasted text must never be parsed as markup
+       document.execCommand("insertText", false, paste);
    }
 
     $('.deck-zone').each(function (index) {
@@ -317,8 +326,8 @@ $(function() {
             event.preventDefault();
             let card_name = $(this).closest('.card').data('card-name');
             let grouping_key = $(this).closest('.card').data('grouping-key');
-            let zone_name = $(this).data('zone-name');
-            let deck_zone = $(`.deck-zone .deck-zone-title:contains('${zone_name}')`).parent().parent();
+            let zone_name = $(this).attr('data-zone-name');
+            let deck_zone = findDeckZoneByName(zone_name);
             let card_id = $(this).closest('.card').data('card-id');
             let card_img_urls = $(this).closest('.card').data('card-image-urls');
             let deck_zone_cards = deck_zone.find('.deck-zone-cards');
@@ -347,7 +356,7 @@ $(function() {
 
         let output = `<div class="overlay-container"><div class="card-overlay">`;
         zones_titles.each(function(index){
-            let zone_name = $(this).html().trim();
+            let zone_name = escapeHtml($(this).text().trim());
             output += `<div class="overlay-zone" data-zone-name="${zone_name}"><div class="overlay-zone-title">Add to <b>${zone_name}</b></div></div>`;
         });
 
@@ -532,8 +541,8 @@ $(function() {
         $('.add-card-button').each(function(index){
             $(this).on('click', function (event) {
                 let quantity = 1;
-                let zone_name = $(this).data('zone-name');
-                let deck_zone = $(`.deck-zone .deck-zone-title:contains('${zone_name}')`).parent().parent();
+                let zone_name = $(this).attr('data-zone-name');
+                let deck_zone = findDeckZoneByName(zone_name);
                 let deck_zone_cards = deck_zone.find('.deck-zone-cards');
                 let card_matches = deck_zone_cards.find(`.deck-zone-card`).filter(function(){
                     return $(this).data('grouping-key') === grouping_key;
@@ -550,7 +559,7 @@ $(function() {
                 }
                 setZoneCount(deck_zone);
                 let quantity_modifier = getQuantityOrdinal(parseInt(quantity)); // 'st', 'nd', 'rd', 'th'
-                alertify.success(`Added ${quantity}${quantity_modifier} ${card_name} to ${zone_name}`);
+                alertify.success(`Added ${quantity}${quantity_modifier} ${escapeHtml(card_name)} to ${escapeHtml(zone_name)}`);
             });
         });
 
@@ -563,7 +572,7 @@ $(function() {
 
         let output = `<div class="add-to-zone-container"><div class="add-to-zone-container">`;
         zones_titles.each(function(index){
-            let zone_name = $(this).html().trim();
+            let zone_name = escapeHtml($(this).text().trim());
             output += `<div class="add-card-button" data-zone-name="${zone_name}"><div class="add-card-button-title">Add to <b>${zone_name}</b></div></div>`;
         });
         output += `</div></div>`;

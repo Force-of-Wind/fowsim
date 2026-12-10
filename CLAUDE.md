@@ -92,6 +92,71 @@ fowsim/
 - Validate and sanitize all user input
 - Use Django's built-in CSRF protection
 
+### XSS Prevention
+
+Any text a user can type is attacker-controlled: deck names, deck comments, **deck zone names**, tournament
+titles/info fields, player data and notes, usernames. Pages are viewed by other users and by admins, so an
+injection here runs with the viewer's permissions (e.g. deleting their decks, admin actions).
+Escape on **output**, at the point where data meets HTML or JS.
+
+**Templates**
+- Rely on Django autoescaping. Never use `|safe`, `{% autoescape off %}` or `mark_safe()` on user data.
+  If a tag must return HTML, escape the user parts first (see `format_ability_text`, `embed_text_with_card_urls`).
+- Never put `{{ var }}` inside a `<script>` block. Pass data with `{{ value|json_script:"id" }}` or the
+  `{% dict_to_json %}` tag (backed by `json_for_script()`, which escapes `< > & '`). Never wrap JSON in
+  `JSON.parse('...')`.
+- Always quote attribute values. User-supplied URLs in `href`/`src` must be restricted to `http://`/`https://`
+  (escaping does not stop `javascript:` URLs; see `tournament/field_renderer.html`).
+
+**JavaScript**
+- Put user data into the DOM with `.text()`, `.val()` and `.attr()`. Do not build HTML strings from it.
+- If an HTML string is unavoidable, wrap every user value in the global `escapeHtml()` from `static/js/base.js`
+  (it escapes quotes too, so it is attribute-safe). Do not define local copies; they shadow the global one.
+- Read user text from the DOM with `.text()`, not `.html()`.
+- `jQuery.data()` **decodes** the HTML escaping Django applied to `data-*` attributes. Treat its result as raw
+  user input.
+- Raw-HTML sinks: `.html()`, `.append()`/`.prepend()`/`.after()`/`.before()` with strings, `innerHTML`,
+  `alertify.*()` messages, Leaflet `bindPopup()`, `document.execCommand("insertHTML")`. Use `insertText` for
+  paste handling in `contenteditable` fields.
+- Don't interpolate user data into jQuery selectors (`:contains('${name}')`, `[data-x="${name}"]`). Use
+  `.filter()` with an exact comparison.
+
+**Tests**: When rendering new user-controlled fields, add a case to `cardDatabase/tests/test_xss.py` asserting a
+`</script><script>...` payload never appears unescaped in the response.
+
+### Content-Security-Policy
+
+**Status: not enforced yet.** No CSP header is sent today. The goal is to add one (via `django-csp`), first
+as `Content-Security-Policy-Report-Only`, then enforced. New code must not make that harder.
+
+**Target policy** (update this list when adding a new external origin):
+```
+default-src 'self';
+script-src  'self' 'nonce-…' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://code.jquery.com https://ajax.googleapis.com;
+style-src   'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://code.jquery.com;
+img-src     'self' data: https://fowsim.s3.amazonaws.com https://tile.openstreetmap.org https://cdn.jsdelivr.net;
+font-src    'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;
+connect-src 'self' https://nominatim.openstreetmap.org;
+object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';
+```
+- `img-src` S3 domain is production media (`AWS_S3_CUSTOM_DOMAIN`); tiles come from OpenStreetMap, geocoding
+  (`connect-src`) from Nominatim via `leaflet-geosearch`.
+- `style-src 'unsafe-inline'` is accepted for now (inline `style=""` attributes and jQuery `.css()`).
+  Scripts must never need `'unsafe-inline'` or `'unsafe-eval'`.
+
+**Rules for new code**
+- No new inline `on*=` attributes (`onclick`, `onchange`, ...). Bind events in a static JS file with jQuery
+  `.on()`. Existing ones live in `tournament/tournament_admin.html`, `tournament/admin/player_renderer.html` and
+  `tournament/admin/player_table_renderer.html`; migrate them when touching those files.
+- No new inline `<script>` blocks for logic. Put code in `cardDatabase/static/js/`. Pass server data with
+  `json_script` or `data-*` attributes. The few existing inline blocks (e.g. in `base.html`, `view_decklist.html`,
+  `tournament_admin.html`) will need a nonce: `<script nonce="{{ request.csp_nonce }}">`.
+- No `eval()`, `new Function()`, string arguments to `setTimeout`/`setInterval`, or `javascript:` URLs.
+  Existing `href="javascript:void(0)"` close buttons should become `<button type="button">` or `href="#"` with a
+  handler that calls `preventDefault()`.
+- Load third-party scripts/styles only from the origins above, pinned to a version and with an `integrity`
+  (SRI) attribute where possible. Adding a new origin means updating the target policy here.
+
 ## Testing
 
 Use pytest with pytest-django:

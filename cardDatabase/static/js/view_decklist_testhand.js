@@ -9,10 +9,10 @@ function initTestHandModule(cards, zones, buttonSelector, cardContainerSelector,
     zonesToLoadCards = toggledZones.map((zone) => { return zone.toLowerCase(); });
 
     zones.forEach((zone) => {
-        if (zonesToLoadCards.includes(zone.toLowerCase()))
-            $(zonePickerSelect).append(`<option selected value="${zone}">${zone}</option>`);
-        else
-            $(zonePickerSelect).append(`<option value="${zone}">${zone}</option>`);
+        // Zone names are user-controlled: set them as text/value, never as HTML
+        $(zonePickerSelect).append(
+            $('<option>').val(zone).text(zone).prop('selected', zonesToLoadCards.includes(zone.toLowerCase()))
+        );
     });
 
     setTestHandModule(cards, zones, buttonSelector, cardContainerSelector, drawButtonSelector, resetHandButtonSelector, mulliganButtonSelector);

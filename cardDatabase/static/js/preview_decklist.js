@@ -23,7 +23,7 @@ function generateZoneAndCardHtml(){
         return generatedZoneHtml + `
         <div class="preview-deck-zone">
             <div class="preview-deck-zone-title">
-                ${zone.name}
+                ${escapeHtml(zone.name)}
             </div>
             <div class="preview-deck-zone-count">[${getDeckCount(zone.cards)}]</div>
             <div class="preview-deck-zone-card-container">
@@ -46,7 +46,7 @@ function generateCardsHtml(cards)
     return cards.reduce((generatedCardsHtml, currentCard)  =>{
         return generatedCardsHtml + `
             <div class="preview-deck-card">
-                    <img class="preview-deck-card-img" src="${currentCard.imgUrl}" title="${currentCard.name}">
+                    <img class="preview-deck-card-img" src="${escapeHtml(currentCard.imgUrl)}" title="${escapeHtml(currentCard.name)}">
                     ${getHoverCardHtml(currentCard.imgUrls)}
                 </div>
             `.repeat(currentCard.quantity);
@@ -61,7 +61,7 @@ function getCardsAndZones(){
     for (let i = 0; i < zones.length; i++) {
         let zone = zones.eq(i);
         let zone_data = {};
-        zone_data.name = zone.find('.deck-zone-title').html().trim();
+        zone_data.name = zone.find('.deck-zone-title').text().trim();
         zone_data.cards = [];
         let zone_cards = zone.find('.deck-zone-card');
         for (let j = 0; j < zone_cards.length; j++) {

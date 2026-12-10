@@ -254,9 +254,27 @@ def format_id_text(text):
     return text.replace(CONS.DOUBLE_SIDED_CARD_CHARACTER, "*")
 
 
+_JSON_SCRIPT_ESCAPES = {
+    ord("<"): "\\u003C",
+    ord(">"): "\\u003E",
+    ord("&"): "\\u0026",
+    ord("'"): "\\u0027",
+}
+
+
+def json_for_script(obj):
+    """
+    Serialise obj as JSON that is safe to embed directly inside a <script> block.
+    Escaping <, >, & and ' stops user-controlled strings (e.g. deck zone names) from closing the script tag
+    ("</script>") or breaking out of a surrounding JS string literal. The escapes are valid JSON/JS, so the
+    parsed values are unchanged.
+    """
+    return mark_safe(json.dumps(obj).translate(_JSON_SCRIPT_ESCAPES))
+
+
 @register.simple_tag
 def dict_to_json(dict_obj):
-    return mark_safe(json.dumps(ast.literal_eval(str(dict_obj))))
+    return json_for_script(ast.literal_eval(str(dict_obj)))
 
 
 @register.simple_tag
@@ -265,7 +283,7 @@ def map_tags(card):
     for tag in card.card.tag.all():
         output.append(tag.id)
     if len(output) > 0:
-        return mark_safe(json.dumps(ast.literal_eval(str(output))))
+        return json_for_script(ast.literal_eval(str(output)))
     else:
         return ""
 

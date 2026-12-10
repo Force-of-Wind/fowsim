@@ -326,9 +326,7 @@ function applyStandingsFromTableOrder() {
 /* =========================================================
    Cross-tournament notes (judging) — Admin / Owner only
    ========================================================= */
-function escapeHtml(value) {
-    return $('<div>').text(value == null ? '' : value).html();
-}
+// escapeHtml() is provided globally by js/base.js (also escapes quotes, so it is attribute-safe)
 
 function loadOtherNotes(playerId) {
     $('#other-notes-title').text('');

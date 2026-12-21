@@ -1,0 +1,10 @@
+{% if tags %}
+    <div class="deck-tags">
+        {% for tag in tags %}
+            <a class="deck-tag deck-tag-{{ tag.group }}" href="{{ filter_url }}?form_type=decklist-form&amp;tags={{ tag.slug }}" title="{% if tag.hint %}{{ tag.hint }}. {% endif %}Show decks tagged {{ tag.label }}">{% include 'cardDatabase/html/deck_tag_mark.html' %}{{ tag.label }}</a>
+        {% endfor %}
+        {% if hidden_tags %}
+            <span class="deck-tag deck-tag-more" title="{{ hidden_tags|join:', ' }}">+{{ hidden_tags|length }}</span>
+        {% endif %}
+    </div>
+{% endif %}

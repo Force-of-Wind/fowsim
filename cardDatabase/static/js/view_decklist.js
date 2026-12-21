@@ -33,22 +33,56 @@ $(function(){
         });
     }
 
-    $('#untap-export').click(function(e){
-        $(this).hide();
-        $('#untap-list').addClass('show-untap');
+    // Export modal: one dialog, one tab per export target
+    $('.export-list').focus(function(e){
+        this.select();
     });
 
-    $('#untap-list textarea').focus(function(e){
-         this.select();
+    // Only ever says 'Copied!' when the clipboard really took it. navigator.clipboard is
+    // missing outside a secure context (plain http), and can be refused even inside one, so
+    // fall back to the old execCommand and finally to telling the user to copy it themselves.
+    function flashCopyLabel($button, message){
+        let originalLabel = $button.data('original-label') || $button.text();
+        $button.data('original-label', originalLabel).text(message);
+        clearTimeout($button.data('reset-timer'));
+        $button.data('reset-timer', setTimeout(() => $button.text(originalLabel), 2500));
+    }
+
+    function copyWithExecCommand(){
+        try {
+            return document.execCommand('copy'); // Deprecated, but works without a secure context
+        } catch (err) {
+            return false;
+        }
+    }
+
+    $('.export-copy').click(function(e){
+        let $button = $(this);
+        let listEl = document.getElementById($button.data('export-list'));
+        if (!listEl) {
+            return;
+        }
+        listEl.focus();
+        listEl.select();
+        listEl.setSelectionRange(0, listEl.value.length);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(listEl.value).then(
+                () => flashCopyLabel($button, 'Copied!'),
+                () => flashCopyLabel($button, copyWithExecCommand() ? 'Copied!' : 'Press Ctrl+C to copy')
+            );
+        } else {
+            flashCopyLabel($button, copyWithExecCommand() ? 'Copied!' : 'Press Ctrl+C to copy');
+        }
     });
 
-    $('#tcga-export').click(function(e){
-        $(this).hide();
-        $('#tcga-list').addClass('show-tcga');
+    // Selecting the text of a tab that was hidden when the modal opened doesn't work in
+    // every browser, so focus it once its tab is shown instead.
+    $('#export-tabs a[data-toggle="tab"]').on('shown.bs.tab', function(e){
+        $($(this).attr('href')).find('.export-list').trigger('focus');
     });
 
-    $('#tcga-list textarea').focus(function(e){
-         this.select();
+    $('#export-modal').on('shown.bs.modal', function(e){
+        $(this).find('.tab-pane.active .export-list').trigger('focus');
     });
 
     $('.deck-zone-count').each(function(index){

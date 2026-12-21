@@ -9,6 +9,7 @@ import json
 from cardDatabase.models import Format, DeckList, Card, TournamentPlayer
 from cardDatabase.models.DeckList import UserDeckListZone, DeckListCard, DeckListZone
 
+from cardDatabase.views.utils.deck_tags import clean_deck_tags
 from fowsim import constants as CONS
 
 
@@ -45,6 +46,11 @@ def post(request, decklist_id=None):
         if deck_edit_locked or over_edit_deadline:
             return HttpResponse("Deck is in tournament mode and cannot be edited!", status=400)
 
+    #  Clients that know nothing about tags send none, and the deck keeps the ones it has
+    tags = clean_deck_tags(data["tags"]) if "tags" in data else None
+    if tags is not None and len(tags) > CONS.DECK_TAG_MAX:
+        return HttpResponse(f"A deck can have at most {CONS.DECK_TAG_MAX} tags.", status=400)
+
     decklist.name = decklist_data["name"]
     decklist.comments = decklist_data["comments"]
     decklist.public = is_public
@@ -54,13 +60,16 @@ def post(request, decklist_id=None):
         decklist.shareMode = ""
         decklist.shareCode = ""
     decklist.save()
+    if tags is not None:
+        decklist.tags.set(tags)
     #  Remove old cards, then rebuild it
     DeckListCard.objects.filter(decklist__pk=decklist.pk).delete()
     UserDeckListZone.objects.filter(decklist__pk=decklist.pk).delete()
-    zone_count = 0
-    for zone_data in decklist_data["zones"]:
+    #  The zones arrive in the order the user arranged them in the editor, so the list index
+    #  is the position to store.
+    for zone_count, zone_data in enumerate(decklist_data["zones"]):
         zone, created = DeckListZone.objects.get_or_create(name=zone_data["name"])
-        user_zone, created = UserDeckListZone.objects.get_or_create(zone=zone, position=zone_count, decklist=decklist)
+        user_zone = UserDeckListZone.objects.create(zone=zone, position=zone_count, decklist=decklist)
         for card_data in zone_data["cards"]:
             card = Card.objects.get(card_id=card_data["id"])
             try:
@@ -73,6 +82,5 @@ def post(request, decklist_id=None):
                 )
             except ValueError:  # Probably user input error somehow, like putting 'e' in the quantity
                 pass
-        zone_count += 1
 
     return JsonResponse({"decklist_pk": decklist.pk})

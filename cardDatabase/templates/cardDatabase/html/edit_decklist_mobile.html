@@ -1,5 +1,5 @@
 {% extends 'cardDatabase/html/database_base.html' %}
-{% load static %}
+{% load static card_database_tags %}
 
 {% block use_default_submit %}false{% endblock %}
 
@@ -10,16 +10,22 @@
     <link rel="stylesheet" href="{% static 'css/search_mobile.css' %}">
     <link rel="stylesheet" href="{% static 'css/edit_decklist_mobile.css' %}">
     <link rel="stylesheet" href="{% static 'css/preview_decklist.css' %}">
+    <link rel="stylesheet" href="{% static 'css/deck_tags.css' %}">
     <link rel="stylesheet" href="{% static 'css/preview_decklist_mobile.css' %}">
 {% endblock %}
 
 {% block js %}
-    <script src="https://code.jquery.com/jquery-3.6.0.js"></script>
+    {% comment %}
+        base.html loads jquery itself, so jquery-ui has to come after block.super or the
+        second jquery replaces the one the plugins attached themselves to.
+        Same ordering as tournament_admin.html, which also uses jquery-ui sortable.
+    {% endcomment %}
+    {{ block.super }}
     <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.js"></script>
     <script src="//cdn.jsdelivr.net/npm/alertifyjs@1.13.1/build/alertify.min.js"></script>
-    {{ block.super }}
     <script src="{% static 'js/search.js' %}" type="text/javascript"></script>
     <script src="{% static 'js/edit_decklist.js' %}" type="text/javascript"></script>
+    <script src="{% static 'js/deck_tags.js' %}" type="text/javascript"></script>
     <script src="{% static 'js/preview_decklist.js' %}" type="text/javascript"></script>
 {% endblock %}
 
@@ -68,12 +74,19 @@
         <div class="deck-zones-container">
             {% for zone in zones %}
                 <div class="deck-zone">
+                    {# Keep in sync with the zone header built by getNewZoneHtml() in edit_decklist.js #}
                     <div class="deck-zone-title-container">
+                        <span class="zone-drag-handle" title="Drag to reorder this zone">&#8759;</span>
+                        <span class="zone-collapse-toggle" role="button" tabindex="0" aria-expanded="true" title="Collapse or expand this zone">&#9662;</span>
                         <div class="zone-count"></div>
                         <span class="deck-zone-title" contenteditable="true">
                             {{ zone.zone.name }}
                         </span>
-                        <div class="remove-zone"><span>&#10006;</span></div>
+                        <div class="zone-controls">
+                            <span class="zone-move-up" role="button" tabindex="0" title="Move this zone up">&#9650;</span>
+                            <span class="zone-move-down" role="button" tabindex="0" title="Move this zone down">&#9660;</span>
+                            <div class="remove-zone"><span>&#10006;</span></div>
+                        </div>
                     </div>
                     {# .deck-zone-cards is duplicated in the js in edit_decklist.js #}
                     <div class="deck-zone-cards">
@@ -118,6 +131,10 @@
                         {% endfor %}
                     </select>
                 </div>
+            </div>
+            <div class="deck-tags-setting">
+                {% deck_tag_max as max_deck_tags %}
+                {% deck_tag_picker decklist max_deck_tags 'deck-tags-picker' 'Choose tags' 'Tags for this deck' %}
             </div>
             <button id="preview-decklist">Toggle Decklist Preview</button>
         </div>

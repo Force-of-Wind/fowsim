@@ -8,6 +8,7 @@ from fowsim import constants as CONS
 from cardDatabase.models.CardType import Card, Race, AbilityText, AbilityStyle, CardAbility, CardArtist
 from cardDatabase.models.Ability import Keyword
 from cardDatabase.models.Banlist import Format
+from cardDatabase.models.DeckTag import DeckTag
 from cardDatabase.models.Tournament import TournamentLevel
 from cardDatabase.management.commands.importjson import remove_punctuation
 
@@ -94,11 +95,15 @@ class AdvancedSearchForm(forms.Form):
         label="Color combinations:", choices=CONS.DATABASE_COLOUR_COMBINATION_CHOICES, required=False
     )
     race = forms.MultipleChoiceField(label="Race(s):", choices=get_races(), required=False)
+    #  Off by default, which keeps the long standing 'match any of them' behaviour
+    race_match_all = forms.BooleanField(label="Match all races:", required=False)
     sets = forms.MultipleChoiceField(label="Set(s):", choices=CONS.SET_CHOICES, required=False)
     cost = forms.MultipleChoiceField(label="Total Cost(s):", choices=CONS.TOTAL_COST_CHOICES, required=False)
     card_type = forms.MultipleChoiceField(
         label="Card Type(s):", choices=CONS.DATABASE_CARD_TYPE_CHOICES, required=False
     )
+    #  Off by default, which keeps the long standing 'match any of them' behaviour
+    card_type_match_all = forms.BooleanField(label="Match all card types:", required=False)
     rarity = forms.MultipleChoiceField(label="Rarity:", choices=CONS.RARITY_CHOICE_VALUES, required=False)
     divinity = forms.MultipleChoiceField(label="Divinity:", choices=CONS.DIVINITY_CHOICES, required=False)
     atk_value = forms.IntegerField(
@@ -114,6 +119,10 @@ class AdvancedSearchForm(forms.Form):
     artist = forms.MultipleChoiceField(label="Artist(s):", choices=get_artists(), required=False)
 
 
+def get_deck_tag_choices():
+    return list(DeckTag.objects.values_list("slug", "name"))
+
+
 class DecklistSearchForm(forms.Form):
     contains_card = forms.CharField(
         label="", strip=True, widget=forms.TextInput(attrs={"placeholder": "Card name(s) to search"}), required=False
@@ -123,6 +132,7 @@ class DecklistSearchForm(forms.Form):
         label="By user: ", strip=True, widget=forms.TextInput(attrs={"placeholder": "Username to search"}), required=False
     )
     deck_format = forms.MultipleChoiceField(label="Format(s)", required=False, choices=get_formats())
+    tags = forms.MultipleChoiceField(label="Tag(s)", required=False, choices=get_deck_tag_choices)
 
 
 class AddCardForm(forms.ModelForm):

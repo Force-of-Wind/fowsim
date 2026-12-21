@@ -201,7 +201,7 @@
 }
 
 .remove-zone{
-    flex: 1 0 auto;
+    flex: 0 0 auto;
     text-align: right;
 }
 
@@ -221,6 +221,10 @@
 .zone-count{
     font-weight: bold;
     padding-right: 5px;
+}
+
+.deck-tags-setting{
+    margin: 8px 0;
 }
 
 .comments-title, .settings-title{
@@ -273,4 +277,84 @@
     position: static;
     opacity: 1;
     pointer-events: all;
+}
+
+/* Zone header controls: collapse, reorder by drag handle, reorder by buttons */
+.zone-controls{
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.zone-drag-handle,
+.zone-collapse-toggle,
+.zone-move-up,
+.zone-move-down{
+    flex: 0 0 auto;
+    margin: auto 0;
+    color: inherit;
+    opacity: 0.55;
+    user-select: none;
+    text-align: center;
+    line-height: 1;
+}
+
+.zone-drag-handle{
+    cursor: grab;
+    padding-right: 6px;
+    font-size: 20px;
+    transform: rotate(90deg);
+}
+
+.zone-drag-handle:active{
+    cursor: grabbing;
+}
+
+.zone-collapse-toggle{
+    cursor: pointer;
+    width: 18px;
+    padding-right: 4px;
+    font-size: 17px;
+    transition: transform 0.15s ease-in-out;
+}
+
+.zone-move-up,
+.zone-move-down{
+    cursor: pointer;
+    width: 18px;
+    font-size: 12px;
+}
+
+.zone-drag-handle:hover,
+.zone-collapse-toggle:hover,
+.zone-move-up:hover,
+.zone-move-down:hover{
+    opacity: 1;
+    color: #dc0800;
+}
+
+/* Already at the top or the bottom of the list */
+.zone-move-disabled{
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+.deck-zone.zone-collapsed > .deck-zone-cards{
+    display: none;
+}
+
+.deck-zone.zone-collapsed{
+    padding-bottom: 5px;
+}
+
+.deck-zone.zone-collapsed .zone-collapse-toggle{
+    transform: rotate(-90deg);
+}
+
+/* jQuery UI sortable placeholder shown where the dragged zone will land */
+.deck-zone-drop-placeholder{
+    border: 1px dashed #dc0800;
+    background-color: rgba(220, 8, 0, 0.06);
+    margin-bottom: 5px;
 }

@@ -66,8 +66,13 @@ def get(request, decklist_id, share_parameter=""):
 
     cards = list(
         decklist.cards.select_related(
-            "card", "zone__zone",
-        ).prefetch_related("card__tag").all()
+            "card",
+            "zone__zone",
+        )
+        #  card__types and card__races keep the export's paradoxical and story chant checks
+        #  off the database
+        .prefetch_related("card__tag", "card__types", "card__races")
+        .all()
     )
     zones = (
         UserDeckListZone.objects.filter(decklist=decklist)

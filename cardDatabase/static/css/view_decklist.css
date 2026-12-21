@@ -142,30 +142,30 @@
     border-bottom: 1px solid rgb(0 0 0 / 16%);
 }
 
-#untap-list textarea {
+/* Export modal */
+.export-modal-body .tab-content {
+    padding-top: 15px;
+}
+
+.export-hint {
+    margin-bottom: 8px;
+}
+
+/* A zone the target has no section for, so its cards are missing from the list */
+.export-warning {
+    margin-bottom: 8px;
+    color: #a94442;
+}
+
+textarea.export-list {
     width: 100%;
-    min-height: 200px;
+    min-height: 260px;
+    font-family: monospace;
+    white-space: pre;
 }
 
-#untap-list {
-    display: none;
-}
-
-#untap-list.show-untap {
-    display: block;
-}
-
-#tcga-list textarea {
-    width: 100%;
-    min-height: 200px;
-}
-
-#tcga-list {
-    display: none;
-}
-
-#tcga-list.show-tcga {
-    display: block;
+.export-copy {
+    margin-top: 10px;
 }
 
 #deck-options button {
@@ -390,6 +390,10 @@ button.close.modal-close-btn {
 .last-edit > div{
     display: inline-block;
     padding-bottom: 10px;
+}
+
+#image-container > .deck-tags {
+    margin: 6px 0;
 }
 
 .decklist-decklist-type {

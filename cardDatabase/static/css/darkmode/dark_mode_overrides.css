@@ -419,6 +419,19 @@ body #banlists-page{
 }
 /* /Banlists */
 
+/* Deck tag picker */
+.deck-tag-dialog {
+    background: #202124;
+    color: #e8eaed;
+    border-color: #5f6368;
+}
+
+.deck-tag-dialog-header,
+.deck-tag-dialog-footer {
+    border-color: #3c4043;
+}
+/* /Deck tag picker */
+
 /* Pack opener / history modals & cards */
 .pack-modal-dialog {
     background: #303134;
@@ -461,4 +474,49 @@ body #banlists-page{
 
 .skip-toggle {
     border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Export modal */
+#export-modal .modal-content {
+    background: #303134;
+    color: white;
+}
+
+#export-modal .modal-header,
+#export-modal .modal-footer {
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+#export-modal .close {
+    color: white;
+    text-shadow: none;
+    opacity: 0.8;
+}
+
+#export-modal .nav-tabs {
+    border-bottom-color: rgba(255, 255, 255, 0.2);
+}
+
+#export-modal .nav-tabs .nav-link {
+    color: lightblue;
+}
+
+#export-modal .nav-tabs .nav-link.active {
+    background-color: #303134;
+    color: white;
+    border-color: rgba(255, 255, 255, 0.2) rgba(255, 255, 255, 0.2) #303134;
+}
+
+#export-modal .nav-tabs .nav-link:hover:not(.active) {
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+#export-modal .export-warning {
+    color: #ff9c96;
+}
+
+textarea.export-list {
+    background-color: #191d21;
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.15);
 }

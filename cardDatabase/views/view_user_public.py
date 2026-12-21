@@ -12,6 +12,7 @@ from cardDatabase.views.utils.search_context import (
     get_unsupported_decklists_query,
     apply_deckcard_cardname_search,
     get_deck_format_query,
+    filter_decklists_by_tags,
 )
 from fowsim import constants as CONS
 
@@ -52,6 +53,9 @@ def get(request, username=None):
         deck_format_filter = get_deck_format_query(decklist_form.cleaned_data["deck_format"])
         decklists = decklists.filter(deck_format_filter)
 
+        # Apply tag filter
+        decklists = filter_decklists_by_tags(decklists, decklist_form.cleaned_data["tags"])
+
         # Apply card name search
         search_text = decklist_form.cleaned_data["contains_card"]
         text_exactness = decklist_form.cleaned_data["text_exactness"]
@@ -61,7 +65,7 @@ def get(request, username=None):
     sort_by = request.GET.get("sort_by", CONS.DECKLIST_SORT_BY_LAST_MODIFIED)
     reverse_sort = request.GET.get("reverse_sort") == "true"
 
-    decklists = sort_decklists(decklists, sort_by, reverse_sort)
+    decklists = sort_decklists(decklists, sort_by, reverse_sort).prefetch_related("tags")
 
     # Paginate results
     paginator = Paginator(decklists, CONS.DECKLIST_PAGE_SIZE)

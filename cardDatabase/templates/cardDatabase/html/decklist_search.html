@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="{% static 'css/database_base.css' %}">
     <link rel="stylesheet" href="{% static 'css/search.css' %}">
     <link rel="stylesheet" href="{% static 'css/decklist_search.css' %}">
+    <link rel="stylesheet" href="{% static 'css/deck_tags.css' %}">
     {% if request.user_agent.is_mobile or request.user_agent.is_tablet %}
         <link rel="stylesheet" href="{% static 'css/search_mobile.css' %}">
         <link rel="stylesheet" href="{% static 'css/decklist_search_mobile.css' %}">
@@ -24,6 +25,7 @@
     <script src="{% static 'js/search.js' %}" type="text/javascript"></script>
     <script src="{% static 'js/bootstrap/mdb.js' %}" type="text/javascript"></script>
     <script src="{% static 'js/decklist_search.js' %}" type="text/javascript"></script>
+    <script src="{% static 'js/deck_tags.js' %}" type="text/javascript"></script>
 {% endblock %}
 
 
@@ -63,6 +65,9 @@
                      <div class="from-user-field generic-text-input">
                         {{ decklist_form.from_user }}
                     </div>
+                </div>
+                <div class="fieldWrapper deck-tag-filter">
+                    {% deck_tag_picker decklist_form_data.tags 0 '' 'Filter by tags' 'Show decks that have all of these tags' %}
                 </div>
                 <div class="formatWrapper">
                     <div>
@@ -154,6 +159,7 @@
                                 <a href="{% url 'cardDatabase-view-decklist' decklist.id %}">{% trucateText decklist.name %}</a>
                             </span>
                             {% colours_to_imgs decklist.get_colours %}
+                            {% deck_tags decklist 3 %}
                             <div class="decklist-meta-info">
                                 <span class="block sm-text">By <a href="{% url 'cardDatabase-view-users-decklist' decklist.profile.user.username %}">{% trucateText decklist.profile.user.username 10 %}</a></span>
                                 <span class="block local-date-time sm-text" data-localizable-dt="{% datetime_to_timestamp decklist.last_modified %}" data-date-only="true" title="Last Modified"></span>

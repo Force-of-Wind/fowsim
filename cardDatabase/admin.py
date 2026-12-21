@@ -8,6 +8,7 @@ from cardDatabase.models.CardType import *
 from cardDatabase.models.Effects import OneTimeEffect
 from cardDatabase.models.User import Profile
 from cardDatabase.models.DeckList import DeckList, DeckListCard, DeckListZone, UserDeckListZone
+from cardDatabase.models.DeckTag import DeckTag
 from cardDatabase.models.Spoilers import SpoilerSeason
 from cardDatabase.models.Banlist import CombinationBannedCards, BannedCard, Format
 from cardDatabase.models.Rulings import Ruling, Restriction, RestrictionAction, RestrictionException, ExceptionAction
@@ -106,6 +107,27 @@ class SetAdmin(admin.ModelAdmin):
     search_fields = ["name", "code"]
 
 
+class DeckTagAdmin(admin.ModelAdmin):
+    """Deck tags are renamed here. The slug is read-only: tag filter links and the seeding rely on it."""
+
+    list_display = ["name", "group", "attribute_list", "icon", "position", "slug"]
+    list_editable = ["position"]
+    list_filter = ["group"]
+    search_fields = ["name", "slug"]
+    readonly_fields = ["slug"]
+
+    @admin.display(description="Attributes")
+    def attribute_list(self, deck_tag):
+        return " / ".join(deck_tag.attribute_names)
+
+    def has_add_permission(self, request):
+        #  New tags come with code (see seed_deck_tags), so that every environment gets them
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
 class FormatAdmin(admin.ModelAdmin):
     autocomplete_fields = ["sets"]
     search_fields = ["sets__name", "sets__code", "sets"]
@@ -137,6 +159,7 @@ admin.site.register(Card, CardAdmin)
 admin.site.register(Tag)
 admin.site.register(Set, SetAdmin)
 admin.site.register(Cluster)
+admin.site.register(DeckTag, DeckTagAdmin)
 admin.site.register(AbilityText, AbilityTextAdmin)
 admin.site.register(AbilityStyle)
 admin.site.register(Profile)

@@ -53,3 +53,9 @@ button.close.modal-close-btn {
 .last-edit, .disabled-edit{
     text-align: center;
 }
+
+/* Export modal: the lists are copied rather than read, so shrink them to fit more */
+textarea.export-list {
+    min-height: 220px;
+    font-size: 12px;
+}

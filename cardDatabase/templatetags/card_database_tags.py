@@ -22,6 +22,9 @@ from cardDatabase.models.Spoilers import SpoilerSeason
 
 register = template.Library()
 
+# Comes before the name of a God's Art in ability texts, e.g. God's Art "Binding Chain" {U}{B}: ...
+GODS_ART = "God's Art "
+
 WILL_TYPE_TO_FILENAMES = {
     CONS.ATTRIBUTE_FIRE_CODE: "fire.png",
     CONS.ATTRIBUTE_DARKNESS_CODE: "darkness.png",
@@ -172,21 +175,19 @@ def referenced_card_img_html(card):
 
 
 def add_card_reference_links(ability_text):
-    # Check for names in apostrophes that aren't preceded by "God's Art"
-    matches = re.findall(r'(?<!God\'s Art)\s"([^\"\"]+)"', ability_text)
-    for match in matches:
-        try:
-            try:
-                card = Card.objects.get(name=match)
-            except Card.MultipleObjectsReturned:
-                card = Card.objects.filter(name=match).first()
-            card_url = card_id_to_url(card.card_id)
-            ability_text = ability_text.replace(
-                match, f'<a class="referenced-card" href="{card_url}">{card.name}{referenced_card_img_html(card)}</a>'
-            )
-        except Card.DoesNotExist:
-            pass
-    return ability_text
+    def link_card(match):
+        name = match.group("card_name")
+        # God's Art names can be the same as a card's name, but don't refer to that card
+        card = Card.objects.filter(name=name).first() if name else None
+        if card is None:
+            return match.group(0)
+        card_url = card_id_to_url(card.card_id)
+        return (
+            f'{match.group("space")}"<a class="referenced-card" href="{card_url}">'
+            f'{card.name}{referenced_card_img_html(card)}</a>"'
+        )
+
+    return re.sub(rf'{GODS_ART}"[^"]+"|(?P<space>\s)"(?P<card_name>[^"]+)"', link_card, ability_text)
 
 
 @register.simple_tag
@@ -249,7 +250,8 @@ def get_random_chibi(category):
 
 @register.filter
 def card_referenced_by(card):
-    return Card.objects.filter(ability_texts__text__contains=f'"{card.name}"')
+    # Ignore abilities where the name is only the name of a God's Art
+    return Card.objects.filter(ability_texts__text__regex=rf'(?<!{GODS_ART})"{re.escape(card.name)}"')
 
 
 @register.simple_tag

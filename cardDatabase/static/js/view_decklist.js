@@ -123,7 +123,7 @@ $(function(){
             onclone: function(clonedDocument){
                 clonedDocument.getElementById('image-container').style.padding = '20px';
                 let site_title = clonedDocument.createElement('div');
-                site_title.innerHTML = `<div class="cloned-title"><img style="display: inline-block;" id="site-icon" src="${$('#site-icon').attr('src')}"><div style="display: inline-block;">${getReferralUrl()}</div></div>`;
+                site_title.innerHTML = `<div class="cloned-title"><img style="display: inline-block; width: 30px; height: 30px;" id="site-icon" src="${$('#copy-image').attr('data-site-icon')}"><div style="display: inline-block;">${getReferralUrl()}</div></div>`;
                 clonedDocument.getElementById('image-container').prepend(site_title);
                 let ssheet = clonedDocument.createElement('style');
                 ssheet.innerText = getCloneCSSFixes();

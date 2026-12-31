@@ -2,36 +2,54 @@ body{
     margin: 0;
 }
 
+:root{
+    --fow-green: #639044;
+    --fow-green-text: #577f3c;
+    --fow-green-light: #9fd17a;
+    --fow-mint: #f5fef0;
+    --fow-night: #1f1a2d;
+    --header-height: 64px;
+    --header-text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
 #header{
     width: 100%;
-    height: max-content;
-    background-color: #dc0800;
+    background: linear-gradient(90deg, rgba(17, 13, 26, 0.85) 0%, rgba(17, 13, 26, 0) 32%, rgba(17, 13, 26, 0) 75%, rgba(17, 13, 26, 0.7) 100%),
+                var(--fow-night) url("../img/brand/banner.jpg") center 35% / cover no-repeat;
     margin-bottom: 30px;
+    position: relative;
+    z-index: 20;
 }
 
 .header-content{
+    position: relative;
     margin: 0 auto;
     width: 100%;
+    height: var(--header-height);
     display: flex;
     flex-direction: row;
     justify-content: flex-end;
-    padding: 5px 0;
+    align-items: center;
 }
 
 .header-content a{
     text-decoration: none;
 }
 
-.discord{
-    width: 30px;
-    height: 30px;
+.site-header-logo{
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    margin-left: 24px;
+    display: flex;
+    align-items: center;
 }
 
-#site-title{
-    display: inline-block;
-    line-height: 10px;
-    bottom: 10px;
-    color: white;
+.site-header-logo a{
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 #site-icon{
@@ -39,73 +57,85 @@ body{
     height: 30px;
 }
 
+.site-header-logo #site-icon{
+    height: 38px;
+    width: 38px;
+    filter: drop-shadow(var(--header-text-shadow));
+}
+
+#site-title{
+    display: inline-block;
+    color: #ffffff;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    text-shadow: var(--header-text-shadow);
+}
+
 /* Dropdown Button */
 .fow-dropbtn {
     background-color: transparent;
-    color: white;
+    color: #ffffff;
     border: none;
-    padding: 0 10px;
-    height: 30px;
-    line-height: 30px;
+    border-radius: 8px;
+    padding: 0 12px;
+    height: 40px;
+    min-width: 44px;
+    font-size: 1.35rem;
+    line-height: 40px;
+    text-shadow: var(--header-text-shadow);
 }
 
 /* The container <div> - needed to position the dropdown content */
 .fow-dropdown {
     position: relative;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
 }
 
 /* Dropdown Content (Hidden by Default) */
 .fow-dropdown-content {
     display: none;
     position: absolute;
+    top: 100%;
     right: 20px;
-    background-color: #f1f1f1;
-    min-width: 160px;
-    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    background-color: #ffffff;
+    min-width: 200px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
     z-index: 10;
 }
 
 /* Links inside the dropdown */
 .fow-dropdown-content a {
-    color: black;
-    padding: 12px 16px;
+    color: #222222;
+    padding: 12px 18px;
     text-decoration: none;
     display: block;
-    text-align: center;
+    text-align: left;
 }
 
 .fow-dropdown-content a:not(:first-child){
-    border-top: 1px solid black;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 /* Change color of dropdown links on hover */
-.fow-dropdown-content a:hover {background-color: #ddd;}
+.fow-dropdown-content a:hover {background-color: var(--fow-mint); color: var(--fow-green-text);}
 
 /* Show the dropdown menu on hover */
 .fow-dropdown:hover .fow-dropdown-content {display: block;}
 
 /* Change the background color of the dropdown button when the dropdown content is shown */
-.fow-dropdown:hover .fow-dropbtn {background-color: #b90700;}
-
-.site-header-logo{
-    position: absolute;
-    margin-left: auto;
-    margin-right: auto;
-    top: 5px;
-    left: 0;
-    right: 0;
-    text-align: center;
-    width: max-content;
-}
+.fow-dropdown:hover .fow-dropbtn {background-color: rgba(255, 255, 255, 0.16);}
 
 /* Exceptions for these in base_mobile.css */
-#social-media, #user-options{
-    height: 30px;
-    line-height: 30px;
+#user-options{
+    height: var(--header-height);
     flex: 0;
     width: max-content;
-    padding: 0 25px 0 0;
+    padding: 0 20px 0 0;
 }
 
 .arrow {
@@ -141,4 +171,28 @@ b{
 
 .darkmode-toggle-label{
     color: black;
+}
+
+#site-footer{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 22px;
+    margin-top: 48px;
+    padding: 16px 16px 22px;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    font-size: 0.8rem;
+}
+
+#site-footer a{
+    color: #656b61;
+    text-decoration: none;
+}
+
+#site-footer a:hover{
+    color: var(--fow-green-text);
+}
+
+#site-footer .fa-arrow-up-right-from-square{
+    font-size: 0.7em;
 }

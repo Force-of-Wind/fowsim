@@ -1,0 +1,128 @@
+.mobile-landing {
+    --landing-surface: #ffffff;
+    --landing-text: #1d2318;
+    --landing-muted: #6b7266;
+    --landing-border: rgba(0, 0, 0, 0.08);
+    --landing-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    --landing-accent: var(--fow-green-text);
+    --landing-accent-soft: #eef5e8;
+    padding: 0 16px;
+    color: var(--landing-text);
+}
+
+#header {
+    margin-bottom: 18px;
+}
+
+.mobile-landing a {
+    text-decoration: none;
+}
+
+#basic-form.landing-search {
+    position: relative;
+    width: 100%;
+    margin: 0;
+}
+
+.landing-search i {
+    position: absolute;
+    top: 50%;
+    left: 17px;
+    transform: translateY(-50%);
+    color: var(--landing-muted);
+}
+
+.landing-search input[type="search"] {
+    width: 100%;
+    height: 50px;
+    padding: 0 16px 0 46px;
+    border: 1px solid var(--landing-border);
+    border-radius: 14px;
+    background-color: var(--landing-surface);
+    color: var(--landing-text);
+    font-size: 1rem;
+    box-shadow: var(--landing-shadow);
+    -webkit-appearance: none;
+}
+
+.landing-search input[type="search"]:focus {
+    outline: none;
+    border-color: var(--landing-accent);
+    box-shadow: 0 0 0 3px rgba(99, 144, 68, 0.22);
+}
+
+.landing-search-links {
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    margin-top: 10px;
+    font-size: 0.88rem;
+}
+
+.landing-search-links a {
+    color: var(--landing-accent);
+    font-weight: 600;
+}
+
+.landing-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px 8px;
+    margin-top: 26px;
+    padding: 18px 8px;
+    border: 1px solid var(--landing-border);
+    border-radius: 18px;
+    background-color: var(--landing-surface);
+    box-shadow: var(--landing-shadow);
+}
+
+.landing-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+}
+
+.landing-tile-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background-color: var(--landing-accent-soft);
+    color: var(--landing-accent);
+    font-size: 1.3rem;
+}
+
+.landing-tile-label {
+    color: var(--landing-text);
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-align: center;
+}
+
+.landing-admin-title {
+    margin: 26px 0 10px 4px;
+    color: var(--landing-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.landing-admin {
+    display: flex;
+    gap: 10px;
+}
+
+.landing-admin a {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #c0392b;
+    border-radius: 12px;
+    color: #c0392b;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+}

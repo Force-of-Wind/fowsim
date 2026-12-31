@@ -1477,7 +1477,11 @@ KEYWORDS_CHOICES = [
 
 ZONES_SHOWN_BY_DEFAULT = ["Ruler Area", "Main Deck", "Magic Stone Deck", "Side Deck"]
 
-SITE_ICON_URL = static("img/wind.png")
+SITE_PREVIEW_IMAGE_URL = static("img/brand/og-image.jpg")
+SITE_DESCRIPTION = "Force of Will card database, deck builder and tournament tools"
+
+BRAND_MINT = "#f5fef0"
+BRAND_NIGHT = "#1f1a2d"
 
 FORMATS = ["Wanderer"]
 

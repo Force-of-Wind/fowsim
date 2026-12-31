@@ -30,6 +30,7 @@ from .views import (
     export_decklist_share,
     view_card,
     banlists,
+    site_meta,
 )
 from .views.admin import add_card, test_error
 from .views.bot import reddit_bot
@@ -120,6 +121,8 @@ urlpatterns = [
         name="cardDatabase-export-decklist-share",
     ),
     path("banlists/", banlists.get, name="cardDatabase-banlists"),
+    path("site.webmanifest", site_meta.web_manifest, name="cardDatabase-web-manifest"),
+    path("favicon.ico", site_meta.favicon, name="cardDatabase-favicon"),
     # TOURNAMENT
     path("tournaments/", show_tournaments.get, name="cardDatabase-tournament-list"),
     path("tournament/new/", new_tournament.get, name="cardDatabase-new-tournament"),

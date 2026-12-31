@@ -711,12 +711,17 @@ def decklist_preview_img_url(decklist):
     if ruler_cards.exists():
         return mark_safe(ruler_cards.first().card.card_image.url)
     else:
-        return base_site_icon()
+        return site_preview_image()
 
 
 @register.simple_tag
-def base_site_icon():
-    return mark_safe(CONS.SITE_ICON_URL)
+def site_preview_image():
+    return mark_safe(CONS.SITE_PREVIEW_IMAGE_URL)
+
+
+@register.simple_tag
+def site_description():
+    return CONS.SITE_DESCRIPTION
 
 
 @register.simple_tag

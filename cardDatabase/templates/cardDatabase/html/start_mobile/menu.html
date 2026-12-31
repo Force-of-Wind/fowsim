@@ -1,0 +1,14 @@
+<nav class="menu-grouped" aria-label="Site sections">
+    {% for title, links in menu_groups %}
+        <h2 class="landing-section-title">{{ title }}</h2>
+        <div class="menu-list">
+            {% for link in links %}
+                <a class="menu-row" href="{{ link.url }}">
+                    <span class="menu-icon"><i class="fa-solid {{ link.icon }}" aria-hidden="true"></i></span>
+                    <span class="menu-label">{{ link.label }}</span>
+                    <i class="fa-solid fa-chevron-right menu-chevron" aria-hidden="true"></i>
+                </a>
+            {% endfor %}
+        </div>
+    {% endfor %}
+</nav>

@@ -10,6 +10,7 @@
 
 {% block ogtitle %}{{ decklist.name }} - Force of Wind{% endblock %}
 {% block image_preview_url %}{% decklist_preview_img_url decklist %}{% endblock %}
+{% block twitter_card %}summary{% endblock %}
 
 {% block mobilecss %}
     {{ block.super }}
@@ -185,7 +186,7 @@
                 {% endif %}
             {% endif %}            
             <a href="{% url 'cardDatabase-copy-decklist' decklist.pk %}"><button type="button" id="copy-decklist">Import to My Decklists</button></a>
-            <button type="button" id="copy-image">Copy as Image</button>
+            <button type="button" id="copy-image" data-site-icon="{% static 'img/brand/logo.png' %}">Copy as Image</button>
             <br>
             <button type="button" id="export-decklist" data-toggle="modal" data-target="#export-modal">Export Decklist</button>
             <br>

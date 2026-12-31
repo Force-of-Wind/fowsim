@@ -4,17 +4,26 @@
     <html lang="en" {% if request.user_agent.is_mobile or request.user_agent.is_tablet %}class="mobile"{% endif %}>
         <head>
             {% block head %}
-                <meta name="description" content="Force of Will Database and Deck Builder">
-                <meta name="keywords" content="Force of Will, FoW, FOW, Trading Card Game, Database, Deck Builder, fowdb, Card Database, fow db, fow cards, fow decks">
-                {% block previewmeta %}
-                    <meta property="og:title" content="{% block ogtitle %}Force of Wind{% endblock %}" />
-                    <meta property="og:description" content="Force of Will database and deck builder!" />
-                    <meta property="og:image" content="{% block image_preview_url %}{% base_site_icon %}{% endblock %}" />
-                {% endblock %}
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <title>{% block title %}Force of Wind{% block subtitle %} - Database{% endblock %}{% endblock %}</title>
-                {% block favicon %}<link rel="shortcut icon" type="image/png" href="{% static 'img/wind.png' %}"/>{% endblock %}
+                <meta name="description" content="{% site_description %}">
+                <meta name="keywords" content="Force of Will, FoW, FOW, Trading Card Game, Database, Deck Builder, fowdb, Card Database, fow db, fow cards, fow decks">
+                {% block previewmeta %}
+                    <meta property="og:site_name" content="Force of Wind" />
+                    <meta property="og:type" content="website" />
+                    <meta property="og:title" content="{% block ogtitle %}Force of Wind{% endblock %}" />
+                    <meta property="og:description" content="{% block ogdescription %}{% site_description %}{% endblock %}" />
+                    <meta property="og:image" content="{% block image_preview_url %}{% site_preview_image %}{% endblock %}" />
+                    <meta name="twitter:card" content="{% block twitter_card %}summary_large_image{% endblock %}" />
+                {% endblock %}
+                {% block favicon %}
+                    <link rel="icon" href="{% static 'img/brand/favicon.ico' %}" sizes="48x48">
+                    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/brand/favicon-32x32.png' %}">
+                    <link rel="apple-touch-icon" href="{% static 'img/brand/apple-touch-icon.png' %}">
+                    <link rel="manifest" href="{% url 'cardDatabase-web-manifest' %}">
+                {% endblock %}
+                <meta name="theme-color" content="#1f1a2d">
                 {% block js %}
                     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"
                             integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4="
@@ -64,23 +73,16 @@
         </head>
         <body>
         {% block header %}
-            <div id="header">
+            <header id="header">
                 <div class="header-content">
                     <div class="site-header-logo">
-                        <a href="{% url 'cardDatabase-home' %}">
+                        <a href="{% url 'cardDatabase-home' %}" aria-label="Force of Wind">
+                            <img id="site-icon" src="{% static 'img/brand/logo-white.png' %}" alt="">
                             <div id="site-title">{% block header-title %}Force of Wind{% endblock %}</div>
-                            <img id="site-icon" src="{% static 'img/wind.png'%}">
                         </a>
                     </div>
-                    <div id="social-media" class="fow-dropdown">
-                        <button class="fow-dropbtn"><img class="discord" src="{% static 'img/discord.png' %}"></button>
-                        <div class="fow-dropdown-content">
-                            <a href="https://discord.com/invite/8S5XW6pUEF">Force of Wind Tools</a>
-                            <a href="https://discord.com/invite/0xN4Mgo37JyrCEc1">Force of Will TCG</a>
-                        </div>
-                    </div>
                     <div id="user-options" class="fow-dropdown">
-                        <button class="fow-dropbtn"><i class="arrow down"></i></button>
+                        <button class="fow-dropbtn" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
                         <div class="fow-dropdown-content">
                             <a href="{% url 'cardDatabase-search' %}">Card Database</a>
                             <a href="{% url 'cardDatabase-decklist-search' %}">Deck search</a>
@@ -121,12 +123,19 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </header>
         {% endblock %}
-        <div id="base-body">
+        <main id="base-body">
             {% block body %}
             {% endblock %}
-        </div>
+        </main>
+        {% block footer %}
+            <footer id="site-footer">
+                <a href="https://discord.com/invite/8S5XW6pUEF"><i class="fa-brands fa-discord"></i> Force of Wind</a>
+                <a href="https://discord.com/invite/0xN4Mgo37JyrCEc1"><i class="fa-brands fa-discord"></i> Force of Will TCG</a>
+                <a href="https://fowtcg.com/" target="_blank" rel="noopener">Official site <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </footer>
+        {% endblock %}
         </body>
     </html>
 {% endblock %}

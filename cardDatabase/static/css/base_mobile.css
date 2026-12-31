@@ -69,15 +69,22 @@ html.mobile .atk-def-input{
     z-index: 50;
 }
 
-#social-media, #user-options{
+#user-options{
     padding-right: 10px;
 }
 
-#social-media {
-    position: absolute;
-    left: 0;
+:root{
+    --header-text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
 }
 
-#social-media .fow-dropdown-content{
-    left: 20px;
+#header{
+    background: var(--fow-night) url("../img/brand/banner.jpg") center / cover no-repeat;
+}
+
+.site-header-logo{
+    margin-left: 14px;
+}
+
+.site-header-logo #site-title{
+    display: none;
 }

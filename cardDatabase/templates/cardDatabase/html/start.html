@@ -12,9 +12,46 @@
   <link rel="stylesheet" href="{% static 'css/start.css' %}">
 {% endblock %}
 
+{% block mobilecss %}
+  {{ block.super }}
+  {% if request.user_agent.is_mobile or request.user_agent.is_tablet %}
+    <link rel="stylesheet" href="{% static 'css/start_mobile.css' %}">
+  {% endif %}
+{% endblock %}
+
+{% block search_form %}
+  {% if mobile_landing %}
+    <div class="mobile-landing">
+      <h1 class="landing-title">Force of Wind</h1>
+      <form id="basic-form" class="landing-search" method="post" action="{% url 'cardDatabase-search' %}">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" name="generic_text" placeholder="Search cards by name or text" aria-label="Search cards"
+               enterkeyhint="search" autocomplete="off">
+      </form>
+    </div>
+  {% else %}
+    {{ block.super }}
+  {% endif %}
+{% endblock %}
+
 {% block body %}
   {{ block.super }}
-  <div class="container mt-5">
+  {% if mobile_landing %}
+    <div class="mobile-landing">
+      {% if spoiler_spotlight %}
+        {% include 'cardDatabase/html/start_mobile/spotlight.html' %}
+      {% endif %}
+      {% include 'cardDatabase/html/start_mobile/menu.html' %}
+      {% if user.is_staff %}
+        <h2 class="landing-section-title">Admin</h2>
+        <div class="landing-admin">
+          <a href="{% url 'admin:index' %}"><i class="fa-solid fa-screwdriver-wrench"></i> Admin Site</a>
+          <a href="{% url 'cardDatabase-add-card' %}"><i class="fa-solid fa-plus"></i> Add Card</a>
+        </div>
+      {% endif %}
+    </div>
+  {% else %}
+  <div class="container mt-5 landing-panels">
     <div class="row">
       <!-- Panel 1 -->
       <div class="col-md-6 d-flex">
@@ -24,9 +61,9 @@
               <h5 class="card-title"><i class="fa-solid fa-magnifying-glass"></i> Search</h5>
             </div>
             <div class="card-buttons">
-              <a href="{% url 'cardDatabase-search' %}" class="btn btn-primary btn-sm">Card Search</a>
-              <a href="{% url 'cardDatabase-decklist-search' %}" class="btn btn-primary btn-sm">Deck Search</a>
-              <a href="{% url 'cardDatabase-tournament-list' %}" class="btn btn-primary btn-sm">Tournaments</a>
+              <a href="{% url 'cardDatabase-search' %}" class="btn btn-sm landing-btn">Card Search</a>
+              <a href="{% url 'cardDatabase-decklist-search' %}" class="btn btn-sm landing-btn">Deck Search</a>
+              <a href="{% url 'cardDatabase-tournament-list' %}" class="btn btn-sm landing-btn">Tournaments</a>
             </div>
           </div>
         </div>
@@ -41,9 +78,9 @@
             </div>
             <div class="card-buttons">
               {% if user.is_authenticated %}
-                <a href="{% url 'cardDatabase-user-decklists' %}" class="btn btn-outline-info btn-sm">My Decklists</a>
+                <a href="{% url 'cardDatabase-user-decklists' %}" class="btn btn-sm landing-btn-outline">My Decklists</a>
               {% else %}
-                <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-info btn-sm">Login</a>
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-sm landing-btn-outline">Login</a>
               {% endif %}
             </div>
           </div>
@@ -60,11 +97,11 @@
             <div class="card-buttons">
                 {% get_spoiler_url as spoiler_url %}
                 {% if spoiler_url %}
-                    <a href="{% get_spoiler_url %}" class="btn btn-info btn-sm">Spoilers</a>
+                    <a href="{% get_spoiler_url %}" class="btn btn-sm landing-btn">Spoilers</a>
                 {% endif %}
-              <a href="{% url 'cardDatabase-banlists' %}" class="btn btn-info btn-sm">Banlists</a>
-              <a href="{% url 'cardDatabase-pack-select' %}" class="btn btn-info btn-sm">Pack Simulator</a>
-              <a href="{% url 'cardDatabase-metrics' %}" class="btn btn-info btn-sm">Metrics</a>
+              <a href="{% url 'cardDatabase-banlists' %}" class="btn btn-sm landing-btn">Banlists</a>
+              <a href="{% url 'cardDatabase-pack-select' %}" class="btn btn-sm landing-btn">Pack Simulator</a>
+              <a href="{% url 'cardDatabase-metrics' %}" class="btn btn-sm landing-btn">Metrics</a>
             </div>
           </div>
         </div>
@@ -78,9 +115,9 @@
               <h5 class="card-title"><i class="fa-solid fa-globe"></i> External Link</h5>
             </div>
             <div class="card-buttons">
-                <a href="https://discord.com/invite/8S5XW6pUEF" target="_blank" class="btn btn-outline-primary btn-sm"><i class="fa-brands fa-discord"></i> Force of Wind Tools</a>
-                <a href="https://discord.com/invite/0xN4Mgo37JyrCEc1" target="_blank" class="btn btn-outline-primary btn-sm"><i class="fa-brands fa-discord"></i> Force of Will TCG</a>
-                <a href="https://fowtcg.com/" target="_blank" class="btn btn-outline-primary btn-sm">Force of Will Official Site</a>
+                <a href="https://discord.com/invite/8S5XW6pUEF" target="_blank" class="btn btn-sm landing-btn-outline"><i class="fa-brands fa-discord"></i> Force of Wind</a>
+                <a href="https://discord.com/invite/0xN4Mgo37JyrCEc1" target="_blank" class="btn btn-sm landing-btn-outline"><i class="fa-brands fa-discord"></i> Force of Will TCG</a>
+                <a href="https://fowtcg.com/" target="_blank" class="btn btn-sm landing-btn-outline">Force of Will Official Site</a>
             </div>
           </div>
         </div>
@@ -104,4 +141,5 @@
       {% endif %}
     </div>
   </div>
+  {% endif %}
 {% endblock %}

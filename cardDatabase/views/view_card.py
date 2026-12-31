@@ -1,4 +1,5 @@
 from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
 
 from cardDatabase.forms import SearchForm, AdvancedSearchForm
 from cardDatabase.models import Card, DeckList
@@ -29,7 +30,7 @@ def get(request, card_id=None):
     ctx["prev_card"] = prev_card
     ctx["next_card"] = next_card
 
-    one_month_ago = datetime.datetime.now() - datetime.timedelta(days=30)
+    one_month_ago = timezone.now() - datetime.timedelta(days=30)
     ctx["recent_decklists"] = (
         DeckList.objects.filter(
             public=True, cards__card__in=([card] + list(card.other_sides)), last_modified__gt=one_month_ago

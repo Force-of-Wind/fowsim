@@ -216,12 +216,38 @@ LOGOUT_URL = "logout"
 if os.environ.get("PRODUCTION") and os.environ.get("ADMINS"):
     ADMINS = [(x.strip(), x.strip()) for x in os.environ.get("ADMINS").split(",")]
 
+# Django only prints its errors (e.g. 500 tracebacks) to the console when DEBUG is on; in production they are just
+# emailed to ADMINS. Print them in production too so they show up in `heroku logs`.
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {
+        "require_debug_false": {
+            "()": "django.utils.log.RequireDebugFalse",
+        },
+    },
+    "formatters": {
+        "production": {
+            "format": "{levelname} {name}: {message}",
+            "style": "{",
+        },
+    },
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
+            "level": "ERROR",
+            "filters": ["require_debug_false"],
+            "formatter": "production",
+        },
+    },
+    "loggers": {
+        # Configuring the "django" logger itself would replace Django's default handlers (including mail_admins),
+        # so attach to the children that report errors and let records keep propagating up to it.
+        "django.request": {
+            "handlers": ["console"],
+        },
+        "django.security": {
+            "handlers": ["console"],
         },
     },
     "root": {

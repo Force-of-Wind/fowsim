@@ -1,12 +1,12 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.core.paginator import Paginator
 from django.db.models import Sum, Exists, OuterRef
 
 from cardDatabase.models import DeckList, Format
 from cardDatabase.models.Tournament import TournamentPlayer
 from cardDatabase.forms import DecklistSearchForm
+from cardDatabase.views.utils.pagination import paginate
 from cardDatabase.views.utils.search_context import (
     get_form_from_params,
     get_unsupported_decklists_query,
@@ -68,10 +68,7 @@ def get(request, username=None):
     decklists = sort_decklists(decklists, sort_by, reverse_sort).prefetch_related("tags")
 
     # Paginate results
-    paginator = Paginator(decklists, CONS.DECKLIST_PAGE_SIZE)
-    page_number = request.GET.get("page", 1)
-    page_obj = paginator.get_page(page_number)
-    page_range = paginator.get_elided_page_range(number=page_number, on_each_side=1, on_ends=1)
+    page_obj, page_range = paginate(request, decklists, CONS.DECKLIST_PAGE_SIZE)
 
     # Get formats for form
     formats = Format.objects.all()
@@ -83,7 +80,7 @@ def get(request, username=None):
         "formats": formats,
         "decklist_form": decklist_form,
         "viewed_user": user,
-        "total_results": paginator.count,
+        "total_results": page_obj.paginator.count,
         "sort_choices": CONS.DECKLIST_SORT_BY_CHOICES,
         "deck_type_choices": CONS.DECKLIST_DECK_TYPE_CHOICES,
         "selected_deck_type": deck_type,

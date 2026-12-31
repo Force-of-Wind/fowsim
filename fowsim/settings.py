@@ -219,9 +219,31 @@ if os.environ.get("PRODUCTION") and os.environ.get("ADMINS"):
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {
+        "require_debug_false": {
+            "()": "django.utils.log.RequireDebugFalse",
+        },
+    },
+    "formatters": {
+        "production": {
+            "format": "{levelname} {name}: {message}",
+            "style": "{",
+        },
+    },
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
+            "level": "ERROR",
+            "filters": ["require_debug_false"],
+            "formatter": "production",
+        },
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+        },
+        "django.security": {
+            "handlers": ["console"],
         },
     },
     "root": {

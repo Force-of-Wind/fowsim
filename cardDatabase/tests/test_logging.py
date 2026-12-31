@@ -1,8 +1,3 @@
-"""
-Tests for the production LOGGING config: server errors must reach stdout/stderr (so they show up in `heroku logs`)
-without breaking the ADMINS error emails, and without adding noise in development.
-"""
-
 import logging.config
 from contextlib import contextmanager
 
@@ -31,11 +26,6 @@ urlpatterns = [
 
 @contextmanager
 def production_logging():
-    """Apply the real LOGGING config (test_settings disables logging), restoring the test config afterwards.
-
-    Used inside the test body rather than as a fixture: the console handler binds to whatever sys.stderr is when it is
-    created, and capsys swaps that stream between fixture setup and the test call.
-    """
     logging.config.dictConfig(base_settings.LOGGING)
     try:
         yield

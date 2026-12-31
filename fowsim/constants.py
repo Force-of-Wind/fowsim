@@ -757,6 +757,8 @@ DECKLIST_DECK_TYPE_CHOICES = [
     (DECKLIST_DECK_TYPE_NON_TOURNAMENT, "Non-tournament decks only"),
 ]
 
+DEFAULT_PAGE_SIZE = 30
+
 # Decklist Pagination
 DECKLIST_PAGE_SIZE = 30
 

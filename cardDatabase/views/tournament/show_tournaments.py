@@ -1,9 +1,9 @@
 from django.shortcuts import render
-from django.core.paginator import Paginator
 from django.db.models import Q, Count
 
 from cardDatabase.forms import TournamentFilterForm
 from cardDatabase.models import Format
+from cardDatabase.views.utils.pagination import get_page_size, paginate
 from cardDatabase.views.utils.search_context import get_form_from_params
 
 from cardDatabase.models.Tournament import Tournament, TournamentLevel
@@ -26,11 +26,8 @@ def get(request):
     ctx["tournament_form"] = tournament_form or TournamentFilterForm()
 
     if "tournaments" in ctx:
-        paginator = Paginator(ctx["tournaments"], request.GET.get("num_per_page", 30))
-        page_number = request.GET.get("page", 1)
-        ctx["page_range"] = paginator.get_elided_page_range(number=page_number, on_each_side=1, on_ends=1)
         ctx["total_count"] = len(ctx["tournaments"])
-        ctx["tournaments"] = paginator.get_page(page_number)
+        ctx["tournaments"], ctx["page_range"] = paginate(request, ctx["tournaments"], get_page_size(request))
 
     return render(request, "tournament/tournament_list.html", context=ctx)
 

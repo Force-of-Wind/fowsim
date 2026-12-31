@@ -123,9 +123,6 @@
                         </div>
                     </div>
                 </div>
-                {% if request.user_agent.is_mobile or request.user_agent.is_tablet %}
-                    <a class="header-title-strip" href="{% url 'cardDatabase-home' %}">Force of Wind</a>
-                {% endif %}
             </header>
         {% endblock %}
         <main id="base-body">

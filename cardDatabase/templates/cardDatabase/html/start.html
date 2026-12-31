@@ -20,17 +20,14 @@
 {% endblock %}
 
 {% block search_form %}
-  {% if mobile_links %}
+  {% if mobile_landing %}
     <div class="mobile-landing">
+      <h1 class="landing-title">Force of Wind</h1>
       <form id="basic-form" class="landing-search" method="post" action="{% url 'cardDatabase-search' %}">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
         <input type="search" name="generic_text" placeholder="Search cards by name or text" aria-label="Search cards"
                enterkeyhint="search" autocomplete="off">
       </form>
-      <div class="landing-search-links">
-        <a href="{% url 'cardDatabase-search' %}">Advanced search</a>
-        <a href="{% url 'cardDatabase-decklist-search' %}">Search decklists</a>
-      </div>
     </div>
   {% else %}
     {{ block.super }}
@@ -39,18 +36,14 @@
 
 {% block body %}
   {{ block.super }}
-  {% if mobile_links %}
+  {% if mobile_landing %}
     <div class="mobile-landing">
-      <nav class="landing-tiles" aria-label="Site sections">
-        {% for link in mobile_links %}
-          <a class="landing-tile" href="{{ link.url }}">
-            <span class="landing-tile-icon"><i class="fa-solid {{ link.icon }}" aria-hidden="true"></i></span>
-            <span class="landing-tile-label">{{ link.label }}</span>
-          </a>
-        {% endfor %}
-      </nav>
+      {% if spoiler_spotlight %}
+        {% include 'cardDatabase/html/start_mobile/spotlight.html' %}
+      {% endif %}
+      {% include 'cardDatabase/html/start_mobile/menu.html' %}
       {% if user.is_staff %}
-        <h2 class="landing-admin-title">Admin</h2>
+        <h2 class="landing-section-title">Admin</h2>
         <div class="landing-admin">
           <a href="{% url 'admin:index' %}"><i class="fa-solid fa-screwdriver-wrench"></i> Admin Site</a>
           <a href="{% url 'cardDatabase-add-card' %}"><i class="fa-solid fa-plus"></i> Add Card</a>

@@ -1,0 +1,12 @@
+<a class="spotlight" href="{{ spoiler_spotlight.url }}">
+    {% if spoiler_spotlight.fan %}
+        <span class="spotlight-fan">
+            {% for card, position in spoiler_spotlight.fan %}
+                <img class="spotlight-card spotlight-{{ position }}" src="{{ card.card_image.url }}" alt="" loading="lazy">
+            {% endfor %}
+        </span>
+    {% endif %}
+    <span class="spotlight-kicker">Spoiler season</span>
+    <span class="spotlight-title">{{ spoiler_spotlight.title }}</span>
+    <span class="spotlight-cta">See the new cards <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+</a>

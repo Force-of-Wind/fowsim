@@ -78,10 +78,6 @@ html.mobile .atk-def-input{
 }
 
 #header{
-    background: var(--fow-night);
-}
-
-.header-content{
     background: var(--fow-night) url("../img/brand/banner.jpg") center / cover no-repeat;
 }
 
@@ -91,19 +87,4 @@ html.mobile .atk-def-input{
 
 .site-header-logo #site-title{
     display: none;
-}
-
-.header-title-strip{
-    display: block;
-    padding: 7px 0 8px;
-    text-align: center;
-    color: #ffffff;
-    font-size: 1.1rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    background: linear-gradient(180deg, #17131f 0%, var(--fow-night) 100%);
-}
-
-.header-title-strip:hover{
-    color: var(--fow-green-light);
 }

@@ -1,6 +1,5 @@
-import datetime
-
 from django.db import models
+from django.utils import timezone
 
 
 class Ruling(models.Model):
@@ -11,7 +10,7 @@ class Ruling(models.Model):
     added_by = models.ForeignKey("Profile", null=True, on_delete=models.SET_NULL)
 
     def save(self, *args, **kwargs):
-        self.last_modified = datetime.datetime.now()
+        self.last_modified = timezone.now()
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -27,7 +26,7 @@ class Restriction(models.Model):
     added_by = models.ForeignKey("Profile", null=True, on_delete=models.SET_NULL)
 
     def save(self, *args, **kwargs):
-        self.last_modified = datetime.datetime.now()
+        self.last_modified = timezone.now()
         super().save(*args, **kwargs)
 
     def __str__(self):

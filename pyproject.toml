@@ -5,6 +5,7 @@ python_classes = ["Test*"]
 python_functions = ["test_*"]
 testpaths = ["cardDatabase/tests"]
 addopts = "-v --tb=short --no-migrations"
+filterwarnings = ["error:DateTimeField .* received a naive datetime:RuntimeWarning"]
 
 [tool.ruff]
 line-length = 120
